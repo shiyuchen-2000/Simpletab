@@ -1,0 +1,116 @@
+export default {
+  /* Search bar */
+  'ui.search.clear': 'Clear search',
+  'ui.search.placeholder': 'Search…',
+  'ui.search.engineHint': 'Click to choose an engine · Tab to cycle',
+  'ui.search.switched': 'Switched to {name}',
+  'ui.search.previewBlocked': 'Search is disabled in preview mode',
+
+  /* Context menu */
+  'ui.ctx.edit': 'Edit',
+  'ui.ctx.moveOut': 'Move out of folder',
+  'ui.ctx.iconAuto': 'Icon: Auto',
+  'ui.ctx.iconText': 'Icon: Letter',
+  'ui.ctx.undock': 'Remove from dock',
+  'ui.ctx.dock': 'Add to dock',
+  'ui.ctx.delete': 'Delete',
+  'ui.ctx.dissolveFolder': 'Ungroup folder',
+
+  /* Toasts */
+  'ui.toast.docked': 'Added to the dock',
+  'ui.toast.undocked': 'Removed from the dock',
+  'ui.toast.iconAuto': 'Icon switched to auto',
+  'ui.toast.iconText': 'Icon switched to letter',
+  'ui.toast.undockedNamed': 'Removed "{title}" from the dock',
+  'ui.toast.folderDissolved': 'Folder ungrouped',
+  'ui.toast.deleted': 'Deleted',
+  'ui.toast.presetDeleted': 'Preset deleted',
+  'ui.toast.layoutReset': 'Page layout reset',
+  'ui.toast.purged': 'Folder and its links deleted',
+  'ui.toast.settingsReset': 'All settings reset',
+  'ui.toast.previewAddBlocked': 'Adding links is disabled in preview mode',
+  'ui.toast.previewOpenBlocked': 'Opening links is disabled in preview mode',
+  'ui.toast.syncedWallpaper': 'Settings synced — pick the wallpaper again on this device',
+  'ui.toast.syncFull': 'Cloud backup is full — some data is saved on this device only',
+  'ui.previewBack': 'Back to settings',
+
+  /* Confirm dialog */
+  'ui.confirm.cancel': 'Cancel',
+  'ui.confirm.delete': 'Delete',
+  'ui.confirm.reset': 'Reset',
+  'ui.confirm.purge': 'Delete permanently',
+  'ui.confirm.purgeConfirm': 'Delete permanently?',
+  'ui.confirm.undockTitle': 'Remove "{title}" from the dock?',
+  'ui.confirm.undockDesc': 'Only removes it from the dock; the link itself is kept',
+  'ui.confirm.deleteFolderTitle': 'Delete the folder "{title}"?',
+  'ui.confirm.deleteFolderDesc': 'Links inside will be moved out, not deleted',
+  'ui.confirm.deleteLinkTitle': 'Delete "{title}"?',
+  'ui.confirm.deleteLinkDesc': 'This cannot be undone',
+
+  /* Links */
+  'ui.links.created': 'Created "{name}"',
+  'ui.links.createdFolder': 'Created "New folder"',
+  'ui.links.added': 'Added {title}',
+  'ui.links.saved': 'Changes saved',
+  'ui.links.addedBatch': 'Added {n} links',
+  'ui.links.addedBatchSkipped': 'Added {n} links, skipped {skipped}',
+  'ui.links.movedOut': 'Moved out of folder',
+  'ui.links.movedTo': 'Moved into "{folder}"',
+  'ui.links.mergeHint': 'Move into folder',
+  'ui.links.mergeCreate': 'Release to create a folder',
+
+  /* Folder panel */
+  'ui.folder.count': '{n} links',
+  'ui.folder.deleteTitle': 'Delete folder (links are kept)',
+  'ui.folder.prev': 'Previous folder',
+  'ui.folder.next': 'Next folder',
+  'ui.folder.hint': 'Scroll to switch folders',
+  'ui.folder.new': 'New folder',
+  'ui.folder.newName': 'New folder',
+  'ui.folder.unnamed': 'Untitled folder',
+
+  /* Add / edit link form */
+  'ui.form.addTitle': 'Add site',
+  'ui.form.editTitle': 'Edit site',
+  'ui.form.batchTitle': 'Bulk add',
+  'ui.form.addOk': 'Add',
+  'ui.form.saveOk': 'Save',
+  'ui.form.batchOk': 'Add all',
+  'ui.form.single': 'Single',
+  'ui.form.batch': 'Bulk',
+  'ui.form.urlList': 'URLs',
+  'ui.form.batchPlaceholder': 'One URL per line. Three formats work:\nhttps://github.com\nGitHub, https://github.com\nhttps://github.com, GitHub',
+  'ui.form.url': 'URL',
+  'ui.form.urlPlaceholder': 'https://… (paste directly)',
+  'ui.form.title': 'Title',
+  'ui.form.titlePlaceholder': 'Leave blank to fetch the page title',
+  'ui.form.cancel': 'Cancel',
+  'ui.form.errInvalidUrl': 'Invalid URL — please check and try again',
+  'ui.form.errNoValid': 'Nothing to add — all links are duplicates or invalid',
+  'ui.form.errNeedUrl': 'Paste at least one URL',
+
+  /* Layout editor */
+  'ui.layout.clock': 'Clock',
+  'ui.layout.search': 'Search bar',
+  'ui.layout.dock': 'Dock',
+  'ui.layout.dragBar': 'Hold to drag the toolbar',
+  'ui.layout.hint': 'Drag the dashed boxes — elements follow live',
+  'ui.layout.clockSize': 'Clock size',
+  'ui.layout.reset': 'Reset',
+  'ui.layout.cancel': 'Cancel',
+  'ui.layout.save': 'Save layout',
+
+  /* About */
+  'ui.about.name': 'SimpleTab',
+  'ui.about.author': 'By Shi Yuchen',
+  'ui.about.changelog': 'Changelog',
+  'ui.about.tagNew': 'New',
+  'ui.about.tagOpt': 'Improved',
+  'ui.about.tagFix': 'Fixed',
+  'ui.about.early': 'Earlier versions',
+  'ui.about.earlyDate': 'v1.4.0 and earlier',
+
+  /* Wallpaper folder (store) */
+  'ui.wallpaper.noSelection': 'No images selected',
+  'ui.wallpaper.folderUnreadable': "Couldn't read images from that folder"
+}

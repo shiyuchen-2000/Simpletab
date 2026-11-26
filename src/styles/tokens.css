@@ -35,7 +35,7 @@
   --text:#0d2b2e;
   --text-dim:rgba(13,43,46,.64);
   --text-faint:rgba(13,43,46,.42);
-  --placeholder:rgba(13,43,46,.42);
+  --placeholder:rgba(13,43,46,.62);
   --accent-text:#c2570a;
   /* 时钟：深酒红渐变，在粉橙亮色壁纸上保持高对比并呼应暖色调 */
   --clock-text:#4a1220;
@@ -63,7 +63,7 @@
   --text:#e9fbf9;
   --text-dim:rgba(233,251,249,.66);
   --text-faint:rgba(233,251,249,.42);
-  --placeholder:rgba(233,251,249,.72);
+  --placeholder:rgba(233,251,249,.82);
   --accent-text:#ffab6b;
   /* 时钟：暖橙渐变，与暗色壁纸的橙色光带呼应 */
   --clock-text:#ffd9a0;

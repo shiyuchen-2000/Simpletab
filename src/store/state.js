@@ -24,9 +24,12 @@ const DEFAULTS = {
   showDate: true, dateFormat: 'cn-long', dateColor: null,
   engine: 'baidu', engines: DEFAULT_ENGINES, wallpaper: null, wallpaperType: null, dockEnabled: true, dockCount: 7,
   accentColor: null,
-  glassStrength: null, cardRadius: null, tileDensity: 'comfort', linkOpenIn: 'new', searchRadius: null,
+  glassStrength: null, cardRadius: null, tileDensity: 'comfort', linkOpenIn: 'new', searchRadius: null, searchWidth: null,
   iconShape: 'rounded', iconSize: null, iconGlow: 50, tileHoverLift: 5, tileText: 'always', glassShine: true, tileEnter: 'drop', folderAnim: 'flip',
   wallpaperVignette: true, searchOpacity: 0.82, searchAnim: 'sink', searchSwap: false, searchSuggest: true, dockOpacity: 0.72, dockHoverLift: 6, dockName: true,
+  motionOff: false,
+  locale: 'zh-CN',
+  customAccentPresets: [],
   dockOrder: [],
   pinnedSettings: [],
   links: DEFAULT_LINKS, folders: DEFAULT_FOLDERS, customPresets: []
@@ -42,9 +45,12 @@ export const DEFAULT_SETTINGS = {
   showDate: DEFAULTS.showDate, dateFormat: DEFAULTS.dateFormat, dateColor: DEFAULTS.dateColor, autoColor: DEFAULTS.autoColor,
   engine: DEFAULTS.engine, wallpaper: DEFAULTS.wallpaper, wallpaperType: DEFAULTS.wallpaperType, dockEnabled: DEFAULTS.dockEnabled, dockCount: DEFAULTS.dockCount,
   accentColor: DEFAULTS.accentColor,
-  glassStrength: DEFAULTS.glassStrength, cardRadius: DEFAULTS.cardRadius, tileDensity: DEFAULTS.tileDensity, linkOpenIn: DEFAULTS.linkOpenIn, searchRadius: DEFAULTS.searchRadius,
+  glassStrength: DEFAULTS.glassStrength, cardRadius: DEFAULTS.cardRadius, tileDensity: DEFAULTS.tileDensity, linkOpenIn: DEFAULTS.linkOpenIn, searchRadius: DEFAULTS.searchRadius, searchWidth: DEFAULTS.searchWidth,
   iconShape: DEFAULTS.iconShape, iconSize: DEFAULTS.iconSize, iconGlow: DEFAULTS.iconGlow, tileHoverLift: DEFAULTS.tileHoverLift, tileText: DEFAULTS.tileText, glassShine: DEFAULTS.glassShine, tileEnter: DEFAULTS.tileEnter, folderAnim: DEFAULTS.folderAnim,
   wallpaperVignette: DEFAULTS.wallpaperVignette, searchOpacity: DEFAULTS.searchOpacity, searchAnim: DEFAULTS.searchAnim, searchSwap: DEFAULTS.searchSwap, searchSuggest: DEFAULTS.searchSuggest, dockOpacity: DEFAULTS.dockOpacity, dockHoverLift: DEFAULTS.dockHoverLift, dockName: DEFAULTS.dockName,
+  motionOff: DEFAULTS.motionOff,
+  locale: DEFAULTS.locale,
+  customAccentPresets: [],
   dockOrder: [],
   pinnedSettings: []
 }

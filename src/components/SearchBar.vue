@@ -3,6 +3,7 @@ import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { state, ui, setEngine, cycleEngine, doSearch, resolveLayout, openLinkUrl } from '../store'
 import { matchLinks } from '../store/searchSuggest'
 import SearchSuggest from './SearchSuggest.vue'
+import { t } from '../i18n'
 
 const engineOpen = ref(false)
 const engineClosing = ref(false)
@@ -137,16 +138,16 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="search-bar" id="searchBar" :class="barClass" :data-expand="expandDir" @mouseenter="onBarEnter" @mouseleave="onBarLeave">
-    <span class="s-ico" :class="{ 'has-text': !!ui.searchQuery }" @click="ui.searchQuery = ''" title="清空搜索">
+    <span class="s-ico" :class="{ 'has-text': !!ui.searchQuery }" @click="ui.searchQuery = ''" :title="t('ui.search.clear')">
       <svg class="si-a" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       <svg class="si-b" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </span>
-    <input type="text" placeholder="搜索一下…" v-model="ui.searchQuery"
+    <input type="text" :placeholder="t('ui.search.placeholder')" v-model="ui.searchQuery"
            autocomplete="off" spellcheck="false" @keydown="onKeydown"
            @focus="focused = true" @blur="focused = false"
            @compositionstart="onCompositionStart" @compositionend="onCompositionEnd">
     <div class="engine-wrap">
-      <button class="engine-pill" :class="pillClass" @click.stop="onPillClick" title="点击选择搜索引擎 · Tab 键循环">
+      <button class="engine-pill" :class="pillClass" @click.stop="onPillClick" :title="t('ui.search.engineHint')">
         <span>{{ engineName }}</span>
         <span class="ep-caret" :class="{ open: engineOpen }">
           <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>

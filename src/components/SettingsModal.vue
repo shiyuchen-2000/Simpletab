@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { state, ui, toast, save, setView, showConfirm, DEFAULT_SETTINGS } from '../store'
 import { useGearModal } from '../store/useGearModal'
 import { GROUPS, ROWS_BY_ID, UNPINNABLE_ROWS, keywordMatch } from '../settings/config'
+import { t } from '../i18n'
 import SettingsRows from './settings/SettingsRows.vue'
 import PresetPanel from './settings/PresetPanel.vue'
 
@@ -12,7 +13,7 @@ const smScrollRef = ref(null)
 /* 全部设置直接展示；搜索时按关键词过滤 */
 const visibleRows = computed(() => {
   const q = ui.searchFilter.trim().toLowerCase()
-  if (q) return GROUPS.map(g => ({ label: g.label, rows: g.rows.filter(r => keywordMatch(r, q)) })).filter(g => g.rows.length > 0)
+  if (q) return GROUPS.map(g => ({ labelKey: g.labelKey, rows: g.rows.filter(r => keywordMatch(r, q)) })).filter(g => g.rows.length > 0)
   return GROUPS.filter(g => g.rows.length > 0)
 })
 /* 常用设置：按收藏顺序取回行配置，星标在行内切换 */
@@ -78,7 +79,7 @@ function openLayoutEditor() {
   setView('home')   // 布局元素主要在主页显示，编辑器打开时切到主页便于拖拽预览
 }
 function askResetLayout() {
-  showConfirm('layoutReset', null, null, null, '重置页面布局？', '将清除自定义调整，恢复默认位置（时钟顶 / 搜索框中 / 拓展坞底）')
+  showConfirm('layoutReset', null, null, null, t('settings.layoutResetTitle'), t('settings.layoutResetDesc'))
 }
 function openPreview() {
   closeModal()
@@ -92,11 +93,11 @@ function isDefault() {
 function onReset() {
   if (!isDefault()) {
     ui.confirm.kind = 'reset'
-    ui.confirm.title = '重置所有设置？'
-    ui.confirm.desc = '将恢复为默认值（快捷链接与文件夹不受影响）'
+    ui.confirm.title = t('settings.resetTitle')
+    ui.confirm.desc = t('settings.resetDesc')
     ui.confirm.visible = true
   } else {
-    toast('当前已是默认设置')
+    toast(t('settings.alreadyDefault'))
   }
 }
 
@@ -115,58 +116,58 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('settings')
     <div class="sm-wrap">
       <nav class="set-nav">
         <!-- 常用设置入口：有收藏项才显示，随收藏动态出现/消失 -->
-        <button v-if="pinnedRows.length && !ui.searchFilter" type="button" :class="{ on: activeGroup === '常用设置' }" @click="scrollToGroup('常用设置')">常用设置</button>
-        <button v-for="g in visibleRows" :key="'nav-' + g.label" type="button" :class="{ on: activeGroup === g.label }" @click="scrollToGroup(g.label)">{{ g.label }}</button>
+        <button v-if="pinnedRows.length && !ui.searchFilter" type="button" :class="{ on: activeGroup === 'settings.groups.pinned' }" @click="scrollToGroup('settings.groups.pinned')">{{ t('settings.pinned') }}</button>
+        <button v-for="g in visibleRows" :key="'nav-' + g.labelKey" type="button" :class="{ on: activeGroup === g.labelKey }" @click="scrollToGroup(g.labelKey)">{{ t(g.labelKey) }}</button>
       </nav>
       <div class="modal settings-modal" ref="modalRef" :style="{ transformOrigin: modalOrigin }">
         <div class="m-head">
-          <span class="m-title">常规设置</span>
+          <span class="m-title">{{ t('settings.title') }}</span>
           <button class="m-close" @click="closeModal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
 
       <!-- 设置搜索栏：输入即过滤，无按钮 -->
       <div class="set-search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-text)" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" placeholder="搜索设置…" v-model="ui.searchFilter" autocomplete="off" spellcheck="false">
+        <input type="text" :placeholder="t('settings.searchPlaceholder')" v-model="ui.searchFilter" autocomplete="off" spellcheck="false">
         <button v-if="ui.searchFilter" class="set-search-clear" @click.stop="ui.searchFilter = ''"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
 
       <!-- 实时预览：进入真实页面查看效果 -->
       <button class="preview-entry" @click="openPreview">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        实时预览
-        <em>进入页面查看真实效果</em>
+        {{ t('settings.preview') }}
+        <em>{{ t('settings.previewHint') }}</em>
       </button>
 
       <!-- 设置列表：独立滚动 -->
       <div class="sm-scroll" ref="smScrollRef" @scroll="onScrollNav">
       <!-- 常用设置：星标收藏的行（按收藏顺序） -->
-      <div v-if="pinnedRows.length && !ui.searchFilter" class="set-group" data-group="常用设置">
+      <div v-if="pinnedRows.length && !ui.searchFilter" class="set-group" data-group="settings.groups.pinned">
         <div class="set-label set-label-bar">
-          <span>常用设置</span>
+          <span>{{ t('settings.pinned') }}</span>
           <button type="button" class="pin-clear" :class="{ armed: pinClearArmed }" @click.stop="onClearPinned">
-            {{ pinClearArmed ? '确认清空？' : '清空' }}
+            {{ pinClearArmed ? t('settings.clearConfirm') : t('settings.clear') }}
           </button>
         </div>
-        <SettingsRows :rows="pinnedRows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" />
+        <SettingsRows :rows="pinnedRows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
       </div>
       <!-- 分组渲染，按搜索过滤；行渲染在 SettingsRows -->
       <TransitionGroup name="pg" tag="div">
-        <div v-for="g in visibleRows" :key="g.label" class="set-group" :data-group="g.label" :class="{ 'set-group-first': g === visibleRows[0] }">
-          <div class="set-label">{{ g.label }}</div>
-          <SettingsRows :rows="g.rows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" />
+        <div v-for="g in visibleRows" :key="g.labelKey" class="set-group" :data-group="g.labelKey" :class="{ 'set-group-first': g === visibleRows[0] }">
+          <div class="set-label">{{ t(g.labelKey) }}</div>
+          <SettingsRows :rows="g.rows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
         </div>
       </TransitionGroup>
 
       <!-- 无匹配结果 -->
       <div v-if="visibleRows.length === 0" class="set-empty">
-        未找到匹配的设置项
+        {{ t('settings.empty') }}
       </div>
 
       <!-- 重置所有设置 -->
       <div class="set-group" style="margin-top:1.5rem;padding-top:1.3rem;border-top:1px solid var(--glass-border);">
         <button class="btn btn-danger" style="width:100%;justify-content:center;" @click="onReset">
-          重置所有设置
+          {{ t('settings.resetAll') }}
         </button>
       </div>
       </div><!-- /sm-scroll -->

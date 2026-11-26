@@ -46,7 +46,7 @@
   background:var(--search-bg);
   border:1px solid var(--glass-border);
   box-shadow:0 12px 38px rgba(0,30,34,.26);
-  transition:width .55s var(--ease), scale .55s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
+  transition:width .55s var(--ease), transform .45s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
   cursor:text;
   /* 独立合成层：避免宽度动画期间毛玻璃 ::before 每帧重采样导致边缘抖动 */
   transform:translateZ(0);will-change:width;
@@ -74,7 +74,7 @@
 .search-bar .s-ico.has-text{cursor:pointer;}
 .search-bar input{flex:1;min-width:0;height:100%;line-height:58px;padding:0;border:none;outline:none;background:transparent;font-size:1.05rem;color:var(--text);opacity:0;pointer-events:none;transition:opacity .4s var(--ease);caret-color:var(--accent);}
 .search-bar input::placeholder{color:var(--placeholder);transition:opacity .3s var(--ease);}
-.search-bar input:focus::placeholder{opacity:.45;}
+.search-bar input:focus::placeholder{opacity:.75;}
 .search-bar:hover input,.search-bar:focus-within input{opacity:1;pointer-events:auto;}
 /* 搜索框 hover/有内容展开方向自适应：位置偏左向右展开、偏右向左展开、居中双向。
    通过平移 .search-wrap 半个展开增量（220/2=110px）固定一侧边缘，不干扰搜索框自身 3D 动画 */
@@ -88,7 +88,7 @@
 /* 沉入式：常态微俯视浮起，聚焦沿 Z 轴下沉 + 扶正 + accent 辉光 */
 html[data-search-anim="sink"] .search-bar{
   transform:perspective(900px) rotateX(2deg);
-  transition:transform .45s var(--ease), width .55s var(--ease), scale .55s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
+  transition:transform .45s var(--ease), width .55s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
 }
 html[data-search-anim="sink"] .search-bar:focus-within{
   /* 沉入：聚焦时沿 Z 轴下沉 + 扶正（保留透视缩小，这是动画核心视觉） */
@@ -101,7 +101,7 @@ html[data-search-anim="lift"] .search-bar{
   /* 浮升以底边为锚点：聚焦向上放大，失焦回落时底边保持不动，
      避免围绕中心缩放导致底边在动画中上移 1.6px 的观感 */
   transform-origin:50% 100%;
-  transition:transform .45s var(--ease), width .55s var(--ease), scale .55s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
+  transition:transform .45s var(--ease), width .55s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
 }
 html[data-search-anim="lift"] .search-bar:focus-within{
   /* 浮升：聚焦时上浮靠近并放大（这是该动画的核心视觉，不做尺寸补偿） */

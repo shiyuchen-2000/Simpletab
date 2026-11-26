@@ -1,9 +1,10 @@
 <script setup>
 import { computed } from 'vue'
 import { ui, saveForm, saveBatchForm, closeForm } from '../store'
+import { t } from '../i18n'
 
-const titleText = computed(() => ui.linkForm.batch ? '批量新增' : (ui.linkForm.mode === 'add' ? '添加网站' : '编辑网站'))
-const okText = computed(() => ui.linkForm.batch ? '批量添加' : (ui.linkForm.mode === 'add' ? '添加' : '保存'))
+const titleText = computed(() => ui.linkForm.batch ? t('ui.form.batchTitle') : (ui.linkForm.mode === 'add' ? t('ui.form.addTitle') : t('ui.form.editTitle')))
+const okText = computed(() => ui.linkForm.batch ? t('ui.form.batchOk') : (ui.linkForm.mode === 'add' ? t('ui.form.addOk') : t('ui.form.saveOk')))
 const formStyle = computed(() => ({ top: ui.linkForm.top + 'px', left: ui.linkForm.left + 'px', transformOrigin: ui.linkForm.origin }))
 
 function onKeydown(e) {
@@ -23,28 +24,28 @@ function onKeydown(e) {
   <div class="overlay-form" :class="{ closing: ui.linkForm.closing }" v-show="ui.linkForm.visible" :style="formStyle" @keydown="onKeydown">
     <div class="f-title">{{ titleText }}</div>
     <div class="seg f-mode" v-if="ui.linkForm.mode === 'add'">
-      <button :class="{ on: !ui.linkForm.batch }" @click="ui.linkForm.batch = false">单个新增</button>
-      <button :class="{ on: ui.linkForm.batch }" @click="ui.linkForm.batch = true">批量新增</button>
+      <button :class="{ on: !ui.linkForm.batch }" @click="ui.linkForm.batch = false">{{ t('ui.form.single') }}</button>
+      <button :class="{ on: ui.linkForm.batch }" @click="ui.linkForm.batch = true">{{ t('ui.form.batch') }}</button>
     </div>
     <template v-if="ui.linkForm.batch">
       <div class="f-field">
-        <label>网址列表</label>
-        <textarea class="f-batch" v-model="ui.linkForm.batchText" rows="6" spellcheck="false" placeholder="每行一个网址，支持三种格式：&#10;https://github.com&#10;GitHub, https://github.com&#10;https://github.com, GitHub"></textarea>
+        <label>{{ t('ui.form.urlList') }}</label>
+        <textarea class="f-batch" v-model="ui.linkForm.batchText" rows="6" spellcheck="false" :placeholder="t('ui.form.batchPlaceholder')"></textarea>
       </div>
     </template>
     <template v-else>
       <div class="f-field">
-        <label>网址</label>
-        <input type="text" v-model="ui.linkForm.url" placeholder="https://…（可直接粘贴）">
+        <label>{{ t('ui.form.url') }}</label>
+        <input type="text" v-model="ui.linkForm.url" :placeholder="t('ui.form.urlPlaceholder')">
       </div>
       <div class="f-field">
-        <label>标题</label>
-        <input type="text" v-model="ui.linkForm.name" placeholder="留空自动获取网页标题">
+        <label>{{ t('ui.form.title') }}</label>
+        <input type="text" v-model="ui.linkForm.name" :placeholder="t('ui.form.titlePlaceholder')">
       </div>
     </template>
     <div class="f-err">{{ ui.linkForm.err }}</div>
     <div class="f-actions">
-      <button class="btn btn-ghost" @click="closeForm">取消</button>
+      <button class="btn btn-ghost" @click="closeForm">{{ t('ui.form.cancel') }}</button>
       <button class="btn btn-primary" @click="ui.linkForm.batch ? saveBatchForm() : saveForm()">{{ okText }}</button>
     </div>
   </div>

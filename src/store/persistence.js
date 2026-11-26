@@ -6,6 +6,7 @@
 import { ref } from 'vue'
 import { state, toast } from './state'
 import { loadWallpaperBlob, saveWallpaperBlob, kindOfBlob } from './wallpaperDB'
+import { t } from '../i18n'
 
 const hasChromeStorage = typeof chrome !== 'undefined' && !!chrome.storage && !!chrome.storage.local
 export const hasSyncStorage = typeof chrome !== 'undefined' && !!chrome.storage && !!chrome.storage.sync
@@ -84,7 +85,7 @@ export async function loadState() {
   /* 首次从云端恢复且本机无壁纸：轻提示，避免"壁纸怎么没了"的困惑 */
   if (fromSync) {
     try {
-      if (!(await loadWallpaperBlob())) toast('设置已同步，壁纸需在本机重新选择')
+      if (!(await loadWallpaperBlob())) toast(t('ui.toast.syncedWallpaper'))
     } catch (e) { /* ignore */ }
   }
   return saved
@@ -139,7 +140,7 @@ export async function pushToCloud() {
     refreshSyncUsage()
     return true
   } catch (e) {
-    toast('云备份已达上限，部分数据仅本机保存', 'err')
+    toast(t('ui.toast.syncFull'), 'err')
     return false
   }
 }
@@ -174,6 +175,7 @@ export function applySaved(saved) {
     tileDensity: saved.tileDensity ?? state.tileDensity,
     linkOpenIn: saved.linkOpenIn ?? state.linkOpenIn,
     searchRadius: saved.searchRadius ?? state.searchRadius,
+    searchWidth: saved.searchWidth ?? state.searchWidth,
     iconShape: saved.iconShape ?? state.iconShape,
     iconSize: saved.iconSize ?? state.iconSize,
     iconGlow: saved.iconGlow ?? state.iconGlow,
@@ -189,6 +191,9 @@ export function applySaved(saved) {
     dockOpacity: saved.dockOpacity ?? state.dockOpacity,
     dockHoverLift: saved.dockHoverLift ?? state.dockHoverLift,
     dockName: saved.dockName ?? state.dockName,
+    motionOff: saved.motionOff ?? state.motionOff,
+    locale: saved.locale ?? state.locale,
+    customAccentPresets: Array.isArray(saved.customAccentPresets) ? saved.customAccentPresets : state.customAccentPresets,
     dockOrder: saved.dockOrder ?? state.dockOrder,
     pinnedSettings: saved.pinnedSettings ?? state.pinnedSettings,
     links: saved.links ?? state.links,
@@ -217,11 +222,14 @@ function buildSnapshot() {
     showDate: state.showDate, dateFormat: state.dateFormat, dateColor: state.dateColor, autoColor: state.autoColor,
     engine: state.engine, engines: state.engines, dockEnabled: state.dockEnabled, dockCount: state.dockCount,
     accentColor: state.accentColor,
-    glassStrength: state.glassStrength, cardRadius: state.cardRadius, tileDensity: state.tileDensity, linkOpenIn: state.linkOpenIn, searchRadius: state.searchRadius,
+    glassStrength: state.glassStrength, cardRadius: state.cardRadius, tileDensity: state.tileDensity, linkOpenIn: state.linkOpenIn, searchRadius: state.searchRadius, searchWidth: state.searchWidth,
     iconShape: state.iconShape, iconSize: state.iconSize, iconGlow: state.iconGlow, tileHoverLift: state.tileHoverLift, tileText: state.tileText, glassShine: state.glassShine, tileEnter: state.tileEnter, folderAnim: state.folderAnim,
     wallpaperVignette: state.wallpaperVignette, searchOpacity: state.searchOpacity, searchAnim: state.searchAnim, searchSwap: state.searchSwap, searchSuggest: state.searchSuggest, dockOpacity: state.dockOpacity,
     dockHoverLift: state.dockHoverLift,
     dockName: state.dockName,
+    motionOff: state.motionOff,
+    locale: state.locale,
+    customAccentPresets: state.customAccentPresets,
     dockOrder: state.dockOrder,
     pinnedSettings: state.pinnedSettings,
     links: state.links, folders: state.folders, customPresets: state.customPresets

@@ -34,7 +34,11 @@ export function resolveLayout() {
     const c = state.layoutCustom && state.layoutCustom[kind]
     const pos = state[kind + 'Pos'] || 'mid'
     const p = LAYOUT_POS[pos] || LAYOUT_POS.mid
-    if (c && c.x != null) return { x: c.x, y: c.y, size: c.size != null ? c.size : defSize, width: c.width != null ? c.width : defWidth }
+    /* 搜索框宽度独立于布局坐标：设置项优先，其次兼容旧自定义布局里的 width */
+    const width = kind === 'search'
+      ? (state.searchWidth != null ? state.searchWidth : (c && c.width != null ? c.width : defWidth))
+      : (c && c.width != null ? c.width : defWidth)
+    if (c && c.x != null) return { x: c.x, y: c.y, size: c.size != null ? c.size : defSize, width }
     const i = idx[pos] || 0
     idx[pos] = i + 1
     const n = count[pos] || 1
@@ -44,7 +48,7 @@ export function resolveLayout() {
     /* 顶部/左上/右上：上方空间小（y=9~20），clock 留在预设位、依次向下排，
        避免对称错开把时钟顶出屏幕 */
     else y = p.y + (i - (n - 1) / 2) * STEP                  // 中部：以预设点对称排布
-    return { x: p.x, y: Math.min(92, Math.max(5, y)), size: defSize, width: defWidth }
+    return { x: p.x, y: Math.min(92, Math.max(5, y)), size: defSize, width }
   }
   return { clock: resolve('clock', 100, 400), search: resolve('search', 100, 400), dock: resolve('dock', 100, 400) }
 }

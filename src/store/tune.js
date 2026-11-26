@@ -6,6 +6,12 @@
 import { watchEffect } from 'vue'
 import { state } from './state'
 
+/* 低配模式：关闭动效 / 模糊 / 折射。data-motion="off" 驱动 global.css 的全局兜底，
+   liquid/index.js 监听该属性停用折射，App.vue 暂停视频壁纸 */
+watchEffect(() => {
+  document.documentElement.dataset.motion = state.motionOff ? 'off' : 'on'
+}, { flush: 'sync' })
+
 /* 磁贴入场动画：fade（整体淡入）/ drop（依次落位），驱动 CSS [data-tile-enter] */
 watchEffect(() => {
   document.documentElement.dataset.tileEnter = state.tileEnter === 'drop' ? 'drop' : 'fade'
@@ -48,8 +54,9 @@ watchEffect(() => {
   el.style.setProperty('--tile-ico', ico)
   /* 磁贴高度 = 上下内边距(30) + 图标 + 图标-文字间距 + 标题行高(约16)，用于对齐“添加”磁贴 */
   el.style.setProperty('--tile-h', `calc(46px + ${ico} + ${d.gapIn})`)
-  /* 悬浮上浮距离（0 关闭，负值向上）+ 图标光晕强度（映射到 0~0.6 透明度） */
-  el.style.setProperty('--tile-hover-lift', (-state.tileHoverLift) + 'px')
+  /* 悬浮上浮距离（0 关闭，负值向上）+ 图标光晕强度（映射到 0~0.6 透明度）。
+     关闭动效时悬浮位移归零，hover 不再瞬移 */
+  el.style.setProperty('--tile-hover-lift', state.motionOff ? '0px' : (-state.tileHoverLift) + 'px')
   el.style.setProperty('--tile-glow', (state.iconGlow / 100 * 0.6).toFixed(2))
 })
 
@@ -57,6 +64,6 @@ watchEffect(() => {
 watchEffect(() => {
   document.documentElement.style.setProperty('--search-alpha', String(state.searchOpacity))
   document.documentElement.style.setProperty('--dock-alpha', String(state.dockOpacity))
-  /* 拓展坞悬浮总幅度：容器浮起按比例分摊（见 .dock:hover），图标浮起取剩余部分 */
-  document.documentElement.style.setProperty('--dock-hover-lift', (state.dockHoverLift || 0) + 'px')
+  /* 拓展坞悬浮总幅度：容器浮起按比例分摊（见 .dock:hover），图标浮起取剩余部分；关闭动效时归零 */
+  document.documentElement.style.setProperty('--dock-hover-lift', state.motionOff ? '0px' : (state.dockHoverLift || 0) + 'px')
 })

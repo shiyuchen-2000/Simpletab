@@ -11,11 +11,12 @@ import { pruneEmptyFolders } from './folders'
 import { ensureFavicon, hostOf } from './faviconCache'
 import { uid, normalizeUrl, titleFromUrl, uniqueTitle } from './utils'
 import { fetchPageTitle } from './pageTitle'
+import { t } from '../i18n'
 
 /* ---------- 链接增删改 ---------- */
 export function openAddForm(anchorEl, folderId) {
   /* 实时预览模式：禁止打开添加/编辑表单 */
-  if (ui.preview) { toast('预览模式下不可添加链接'); return }
+  if (ui.preview) { toast(t('ui.toast.previewAddBlocked')); return }
   ui.linkForm.closing = false   // 打开时重置关闭动画状态，避免残留 closing 类
   ui.linkForm.mode = 'add'
   ui.linkForm.id = null
@@ -97,21 +98,21 @@ export function saveForm() {
   /* 标题、网址都空（仅添加模式）→ 新建空文件夹。
      优先用「＋新建文件夹」里输入的名称，否则默认「新文件夹」，重名自动加序号 */
   if (!url && !titleInput && ui.linkForm.mode === 'add') {
-    const base = (ui.linkForm.folderSel === '__new' ? ui.linkForm.newFolder.trim() : '') || '新文件夹'
+    const base = (ui.linkForm.folderSel === '__new' ? ui.linkForm.newFolder.trim() : '') || t('ui.folder.newName')
     const ft = uniqueTitle(base, state.folders)
     state.folders.push({ id: uid(), title: ft })
     ui.linkForm.visible = false
     save()
-    toast('已创建「' + ft + '」')
+    toast(t('ui.links.created', { name: ft }))
     return
   }
-  if (!url) { ui.linkForm.err = '网址无效，请检查后重试'; return }
+  if (!url) { ui.linkForm.err = t('ui.form.errInvalidUrl'); return }
   /* 标题留空时先用域名兜底（中文域名保留原样），保存后再异步读取网页标题替换 */
   const title = titleInput || titleFromUrl(ui.linkForm.url) || new URL(url).hostname.replace(/^www\./, '')
   let folderId = null
   const fv = ui.linkForm.folderSel
   if (fv === '__new') {
-    const name = ui.linkForm.newFolder.trim() || '新文件夹'
+    const name = ui.linkForm.newFolder.trim() || t('ui.folder.newName')
     const nf = { id: uid(), title: name }
     state.folders.push(nf)
     folderId = nf.id
@@ -120,7 +121,7 @@ export function saveForm() {
   if (ui.linkForm.mode === 'add') {
     const link = { id: uid(), title, url, folderId, inDock: false, iconMode: 'auto' }
     state.links.push(link)
-    toast('已添加 ' + title)
+    toast(t('ui.links.added', { title }))
     ensureFavicon(hostOf(url))   // 新链接图标即时预热，不必等下次开新标签页
     if (!titleInput) applyFetchedTitle(link, url, title)
   } else {
@@ -129,7 +130,7 @@ export function saveForm() {
       const oldFid = l.folderId
       l.url = url; l.title = title; l.folderId = folderId
       if (oldFid && oldFid !== folderId) pruneEmptyFolders()
-      toast('已保存修改')
+      toast(t('ui.links.saved'))
       ensureFavicon(hostOf(url))   // 编辑换网址后刷新图标缓存
       if (!titleInput) applyFetchedTitle(l, url, title)
     }
@@ -163,21 +164,21 @@ export function saveBatchForm() {
     batch.push({ id: uid(), title, url: u, folderId: null, inDock: false, iconMode: 'auto' })
   }
   if (!batch.length) {
-    ui.linkForm.err = skipped ? '没有可添加的链接：全部重复或格式无效' : '请粘贴至少一个网址'
+    ui.linkForm.err = skipped ? t('ui.form.errNoValid') : t('ui.form.errNeedUrl')
     return
   }
   // 文件夹（含新建）只创建一次
   let folderId = null
   const fv = ui.linkForm.folderSel
   if (fv === '__new') {
-    const nf = { id: uid(), title: ui.linkForm.newFolder.trim() || '新文件夹' }
+    const nf = { id: uid(), title: ui.linkForm.newFolder.trim() || t('ui.folder.newName') }
     state.folders.push(nf)
     folderId = nf.id
   } else if (fv) folderId = fv
   batch.forEach(l => { l.folderId = folderId })
   state.links.push(...batch)
   batch.forEach(l => ensureFavicon(hostOf(l.url)))   // 统一预热图标
-  toast('已添加 ' + batch.length + ' 个链接' + (skipped ? '，跳过 ' + skipped + ' 个' : ''))
+  toast(skipped ? t('ui.links.addedBatchSkipped', { n: batch.length, skipped }) : t('ui.links.addedBatch', { n: batch.length }))
   ui.linkForm.visible = false
   save()
 }
@@ -189,7 +190,7 @@ export function moveOutFolder(id) {
     const fid = l.folderId
     l.folderId = null
     if (fid) pruneEmptyFolders()
-    save(); toast('已移出文件夹')
+    save(); toast(t('ui.links.movedOut'))
   }
 }
 /* 打开链接：按设置决定新标签页 / 当前页。
@@ -197,7 +198,7 @@ export function moveOutFolder(id) {
 export function openLinkUrl(url) {
   if (!/^https?:\/\//i.test(url)) return
   /* 实时预览模式：禁止访问链接，仅提示 */
-  if (ui.preview) { toast('预览模式下不可打开链接'); return }
+  if (ui.preview) { toast(t('ui.toast.previewOpenBlocked')); return }
   window.open(url, state.linkOpenIn === 'self' ? '_self' : '_blank')
 }
 /* 两个链接合并为文件夹：新建空文件夹（默认命名「新文件夹」避重名）并把两链接移入。
@@ -208,7 +209,7 @@ export function mergeLinksToFolder(idA, idB) {
   const a = state.links.find(x => x.id === idA)
   const b = state.links.find(x => x.id === idB)
   if (!a || !b) return null
-  const title = uniqueTitle('新文件夹', state.folders)
+  const title = uniqueTitle(t('ui.folder.newName'), state.folders)
   const f = { id: uid(), title }
   a.folderId = f.id
   b.folderId = f.id

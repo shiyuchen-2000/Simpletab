@@ -1,0 +1,116 @@
+export default {
+  /* 搜索框 */
+  'ui.search.clear': '清空搜索',
+  'ui.search.placeholder': '搜索一下…',
+  'ui.search.engineHint': '点击选择搜索引擎 · Tab 键循环',
+  'ui.search.switched': '已切换至 {name}',
+  'ui.search.previewBlocked': '预览模式下不可搜索',
+
+  /* 右键菜单 */
+  'ui.ctx.edit': '编辑',
+  'ui.ctx.moveOut': '移出文件夹',
+  'ui.ctx.iconAuto': '图标：自动适配',
+  'ui.ctx.iconText': '图标：文字图标',
+  'ui.ctx.undock': '从拓展坞删除',
+  'ui.ctx.dock': '添加到拓展坞',
+  'ui.ctx.delete': '删除',
+  'ui.ctx.dissolveFolder': '解散文件夹',
+
+  /* 操作结果提示 */
+  'ui.toast.docked': '已添加到拓展坞',
+  'ui.toast.undocked': '已从拓展坞删除',
+  'ui.toast.iconAuto': '图标已切换为自动适配',
+  'ui.toast.iconText': '图标已切换为文字图标',
+  'ui.toast.undockedNamed': '已从拓展坞删除「{title}」',
+  'ui.toast.folderDissolved': '文件夹已解散',
+  'ui.toast.deleted': '已删除',
+  'ui.toast.presetDeleted': '预设已删除',
+  'ui.toast.layoutReset': '页面布局已重置',
+  'ui.toast.purged': '文件夹及内部链接已删除',
+  'ui.toast.settingsReset': '已重置所有设置',
+  'ui.toast.previewAddBlocked': '预览模式下不可添加链接',
+  'ui.toast.previewOpenBlocked': '预览模式下不可打开链接',
+  'ui.toast.syncedWallpaper': '设置已同步，壁纸需在本机重新选择',
+  'ui.toast.syncFull': '云备份已达上限，部分数据仅本机保存',
+  'ui.previewBack': '返回设置',
+
+  /* 确认框 */
+  'ui.confirm.cancel': '取消',
+  'ui.confirm.delete': '删除',
+  'ui.confirm.reset': '重置',
+  'ui.confirm.purge': '彻底删除',
+  'ui.confirm.purgeConfirm': '确认彻底删除？',
+  'ui.confirm.undockTitle': '从拓展坞删除「{title}」？',
+  'ui.confirm.undockDesc': '仅从拓展坞移除，链接不会被删除',
+  'ui.confirm.deleteFolderTitle': '删除文件夹「{title}」？',
+  'ui.confirm.deleteFolderDesc': '文件夹内链接将移出，不会删除',
+  'ui.confirm.deleteLinkTitle': '删除「{title}」？',
+  'ui.confirm.deleteLinkDesc': '删除后不可恢复',
+
+  /* 链接 */
+  'ui.links.created': '已创建「{name}」',
+  'ui.links.createdFolder': '已创建「新文件夹」',
+  'ui.links.added': '已添加 {title}',
+  'ui.links.saved': '已保存修改',
+  'ui.links.addedBatch': '已添加 {n} 个链接',
+  'ui.links.addedBatchSkipped': '已添加 {n} 个链接，跳过 {skipped} 个',
+  'ui.links.movedOut': '已移出文件夹',
+  'ui.links.movedTo': '已移入「{folder}」',
+  'ui.links.mergeHint': '移入文件夹',
+  'ui.links.mergeCreate': '松手创建文件夹',
+
+  /* 文件夹面板 */
+  'ui.folder.count': '{n} 个链接',
+  'ui.folder.deleteTitle': '删除文件夹（链接将移出）',
+  'ui.folder.prev': '上一个文件夹',
+  'ui.folder.next': '下一个文件夹',
+  'ui.folder.hint': '滚轮滚动以切换文件夹',
+  'ui.folder.new': '新建文件夹',
+  'ui.folder.newName': '新文件夹',
+  'ui.folder.unnamed': '未命名文件夹',
+
+  /* 添加 / 编辑链接表单 */
+  'ui.form.addTitle': '添加网站',
+  'ui.form.editTitle': '编辑网站',
+  'ui.form.batchTitle': '批量新增',
+  'ui.form.addOk': '添加',
+  'ui.form.saveOk': '保存',
+  'ui.form.batchOk': '批量添加',
+  'ui.form.single': '单个新增',
+  'ui.form.batch': '批量新增',
+  'ui.form.urlList': '网址列表',
+  'ui.form.batchPlaceholder': '每行一个网址，支持三种格式：\nhttps://github.com\nGitHub, https://github.com\nhttps://github.com, GitHub',
+  'ui.form.url': '网址',
+  'ui.form.urlPlaceholder': 'https://…（可直接粘贴）',
+  'ui.form.title': '标题',
+  'ui.form.titlePlaceholder': '留空自动获取网页标题',
+  'ui.form.cancel': '取消',
+  'ui.form.errInvalidUrl': '网址无效，请检查后重试',
+  'ui.form.errNoValid': '没有可添加的链接：全部重复或格式无效',
+  'ui.form.errNeedUrl': '请粘贴至少一个网址',
+
+  /* 布局编辑器 */
+  'ui.layout.clock': '时钟',
+  'ui.layout.search': '搜索框',
+  'ui.layout.dock': '拓展坞',
+  'ui.layout.dragBar': '按住可拖动工具栏',
+  'ui.layout.hint': '拖动虚线框调整位置，元素实时跟随',
+  'ui.layout.clockSize': '时钟大小',
+  'ui.layout.reset': '重置',
+  'ui.layout.cancel': '取消',
+  'ui.layout.save': '保存布局',
+
+  /* 关于 */
+  'ui.about.name': 'SimpleTab 简页',
+  'ui.about.author': '作者 · 史宇辰',
+  'ui.about.changelog': '更新日志',
+  'ui.about.tagNew': '新增',
+  'ui.about.tagOpt': '优化',
+  'ui.about.tagFix': '修复',
+  'ui.about.early': '早期版本',
+  'ui.about.earlyDate': 'v1.4.0 及更早',
+
+  /* 壁纸文件夹（store 层） */
+  'ui.wallpaper.noSelection': '未选择图片',
+  'ui.wallpaper.folderUnreadable': '未能读取文件夹中的图片'
+}

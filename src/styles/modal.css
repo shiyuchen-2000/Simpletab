@@ -90,7 +90,10 @@
 .about-modal .changelog{flex:1 1 auto;min-height:0;max-height:none;}
 
 /* 设置弹窗：头部 / 搜索 / 实时预览固定顶部，设置列表独立滚动，方便边调边看预览 */
-.settings-modal{display:flex;flex-direction:column;overflow:hidden;}
+/* width 过渡：中英文切换时弹窗平滑变宽/收窄，不直接跳变（transform 过渡沿用弹窗进出场） */
+.settings-modal{display:flex;flex-direction:column;overflow:hidden;transition:width .32s var(--ease),transform .5s var(--ease),transform-origin .5s var(--ease);}
+/* 英文文案更长：设置弹窗自动加宽，减少设置项与控件挤压换行 */
+html[data-locale="en-US"] .settings-modal{width:min(660px,94vw);}
 .settings-modal .m-head,.settings-modal .set-search,.settings-modal .sm-pinned{flex:none;}
 .settings-modal .sm-pinned{border-bottom:1px solid var(--glass-border);padding-bottom:1.1rem;margin-bottom:0;}
 .settings-modal .sm-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:12px;}

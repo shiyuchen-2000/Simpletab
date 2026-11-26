@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { state, ui, save, toast, resolvedTheme, isVideoWallpaper, importWallpaperFolder, clearWallpaperFolder, rotateWallpaperNow, setWallpaperRotateMode, setWallpaperRotateInterval, saveWallpaperThumb, saveVideoThumb, clearWallpaperThumb } from '../store'
 import { saveWallpaperBlob, clearWallpaperBlob } from '../store/wallpaperDB'
 import { useGearModal } from '../store/useGearModal'
+import { t } from '../i18n'
 
 const fileInput = ref(null)
 const folderInput = ref(null)
@@ -69,17 +70,17 @@ async function onFile(e) {
   /* 视频分支：直接存原始 File（不重编码，与图片原图直存哲学一致），500MB 上限 + 元数据探测。
      保存失败绝不先 swap——否则内存态壁纸刷新即丢，且类型与落盘不一致 */
   if (f.type.startsWith('video/')) {
-    if (f.size > MAX_VIDEO_BYTES) { toast('视频壁纸不能超过 500MB', 'err'); return }
-    try { await probeVideo(f) } catch (err) { toast('无法读取该视频文件，请换一个', 'err'); return }
-    try { await saveWallpaperBlob(f) } catch (err) { toast('壁纸保存失败：文件过大或存储空间不足', 'err'); return }
+    if (f.size > MAX_VIDEO_BYTES) { toast(t('wallpaper.toast.videoTooLarge'), 'err'); return }
+    try { await probeVideo(f) } catch (err) { toast(t('wallpaper.toast.videoUnreadable'), 'err'); return }
+    try { await saveWallpaperBlob(f) } catch (err) { toast(t('wallpaper.toast.saveFailed'), 'err'); return }
     swap(URL.createObjectURL(f), 'video')
     saveVideoThumb(f)   // 首帧缩略图：下次刷新先用小图顶上，避免闪默认壁纸
     save()
-    toast('视频壁纸已应用' + (f.size > 100 * 1024 * 1024 ? '（占用 ' + (f.size / 1024 / 1024).toFixed(0) + 'MB）' : ''))
+    toast(t('wallpaper.toast.videoApplied') + (f.size > 100 * 1024 * 1024 ? t('wallpaper.toast.videoSize', { size: (f.size / 1024 / 1024).toFixed(0) }) : ''))
     return
   }
 
-  if (!/^image\//.test(f.type)) { toast('请选择图片或视频文件', 'err'); return }
+  if (!/^image\//.test(f.type)) { toast(t('wallpaper.toast.needFile'), 'err'); return }
   try {
     const bmp = await createImageBitmap(f)
     let blob
@@ -98,14 +99,14 @@ async function onFile(e) {
       blob = await new Promise(res => c.toBlob(res, hasAlpha(ctx, w, h) ? 'image/png' : 'image/jpeg', 0.9))
     }
     bmp.close && bmp.close()
-    if (!blob) { toast('图片处理失败', 'err'); return }
-    try { await saveWallpaperBlob(blob) } catch (err) { toast('壁纸保存失败：文件过大或存储空间不足', 'err'); return }
+    if (!blob) { toast(t('wallpaper.toast.imageFailed'), 'err'); return }
+    try { await saveWallpaperBlob(blob) } catch (err) { toast(t('wallpaper.toast.saveFailed'), 'err'); return }
     swap(URL.createObjectURL(blob), 'image')
     saveWallpaperThumb(blob)   // 首帧缩略图：下次刷新先用小图顶上，避免闪默认壁纸
     save()
-    toast('壁纸已应用')
+    toast(t('wallpaper.toast.imageApplied'))
   } catch (err) {
-    toast('无法读取该图片', 'err')
+    toast(t('wallpaper.toast.imageUnreadable'), 'err')
   }
 }
 
@@ -114,7 +115,7 @@ async function remove() {
   swap(null, null)
   clearWallpaperThumb()   // 同时移除首帧缓存与 <html> 上的内联背景变量
   save()
-  toast('已恢复默认壁纸')
+  toast(t('wallpaper.toast.restored'))
 }
 
 /* ---------- 文件夹轮换壁纸 ---------- */
@@ -122,10 +123,10 @@ function pickFolder() { folderInput.value?.click() }
 async function onFolder(e) {
   const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type))
   e.target.value = ''
-  if (!files.length) { toast('文件夹内没有图片', 'err'); return }
+  if (!files.length) { toast(t('wallpaper.toast.noImages'), 'err'); return }
   await importWallpaperFolder(files)
 }
-function clearFolder() { clearWallpaperFolder(); toast('已清空文件夹壁纸') }
+function clearFolder() { clearWallpaperFolder(); toast(t('wallpaper.toast.folderCleared')) }
 
 /* ---------- 从设置按钮弹出 / 落回 ---------- */
 const { modalRef, modalOrigin, closing, closeModal } = useGearModal('wallpaper')
@@ -135,43 +136,43 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('wallpaper')
   <div class="modal-backdrop" :class="{ show: ui.modal === 'wallpaper' && !closing, closing }" @click.self="closeModal">
     <div class="modal" ref="modalRef" :style="{ transformOrigin: modalOrigin }">
       <div class="m-head">
-        <span class="m-title">壁纸自定义</span>
+        <span class="m-title">{{ t('wallpaper.title') }}</span>
         <button class="m-close" @click="closeModal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div class="wp-preview" :style="previewStyle">
         <video v-if="isVideoWallpaper" class="wp-preview-video" :src="state.wallpaper" muted autoplay loop playsinline></video>
-        <span class="wp-tag">{{ isVideoWallpaper ? '当前视频壁纸' : '当前壁纸' }}</span>
+        <span class="wp-tag">{{ isVideoWallpaper ? t('wallpaper.currentVideo') : t('wallpaper.current') }}</span>
       </div>
-      <p class="wp-desc">将您喜爱的图片或视频作为壁纸（视频不超过 500MB）</p>
+      <p class="wp-desc">{{ t('wallpaper.desc') }}</p>
       <div class="wp-actions">
         <button class="btn btn-primary" @click="pick">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-          选择壁纸
+          {{ t('wallpaper.pick') }}
         </button>
-        <button class="btn btn-ghost" @click="remove">移除壁纸 / 恢复默认</button>
+        <button class="btn btn-ghost" @click="remove">{{ t('wallpaper.remove') }}</button>
       </div>
 
       <!-- 文件夹轮换壁纸 -->
       <div class="wp-rotate">
         <div class="set-row">
-          <div><div class="r-t">壁纸轮换</div><div class="r-d">从已导入的文件夹图片中自动更换</div></div>
+          <div><div class="r-t">{{ t('wallpaper.rotate.title') }}</div><div class="r-d">{{ t('wallpaper.rotate.desc') }}</div></div>
           <div class="seg">
-            <button :class="{ on: !state.wallpaperFolderMode }" @click="setWallpaperRotateMode('off')">关闭</button>
-            <button :class="{ on: state.wallpaperFolderMode === 'open' }" @click="setWallpaperRotateMode('open')">每次打开</button>
-            <button :class="{ on: state.wallpaperFolderMode === 'timer' }" @click="setWallpaperRotateMode('timer')">定时</button>
+            <button :class="{ on: !state.wallpaperFolderMode }" @click="setWallpaperRotateMode('off')">{{ t('wallpaper.rotate.off') }}</button>
+            <button :class="{ on: state.wallpaperFolderMode === 'open' }" @click="setWallpaperRotateMode('open')">{{ t('wallpaper.rotate.open') }}</button>
+            <button :class="{ on: state.wallpaperFolderMode === 'timer' }" @click="setWallpaperRotateMode('timer')">{{ t('wallpaper.rotate.timer') }}</button>
           </div>
         </div>
         <div v-if="state.wallpaperFolderMode === 'timer'" class="set-row">
-          <div><div class="r-t">定时间隔</div><div class="r-d">每隔多久自动换一张</div></div>
+          <div><div class="r-t">{{ t('wallpaper.interval.title') }}</div><div class="r-d">{{ t('wallpaper.interval.desc') }}</div></div>
           <div class="seg">
-            <button v-for="m in [5, 15, 30, 60]" :key="m" :class="{ on: state.wallpaperFolderInterval === m }" @click="setWallpaperRotateInterval(m)">{{ m }} 分钟</button>
+            <button v-for="m in [5, 15, 30, 60]" :key="m" :class="{ on: state.wallpaperFolderInterval === m }" @click="setWallpaperRotateInterval(m)">{{ t('wallpaper.interval.minutes', { m }) }}</button>
           </div>
         </div>
         <div class="wp-folder">
-          <button class="btn btn-ghost" @click="pickFolder">选择图片文件夹…</button>
-          <span class="wp-fcount">已导入 {{ state.wallpaperFolderCount }} 张</span>
-          <button v-if="state.wallpaperFolderCount" class="btn-mini" @click="rotateWallpaperNow">换一张</button>
-          <button v-if="state.wallpaperFolderCount" class="btn-mini danger" @click="clearFolder">清空</button>
+          <button class="btn btn-ghost" @click="pickFolder">{{ t('wallpaper.pickFolder') }}</button>
+          <span class="wp-fcount">{{ t('wallpaper.imported', { n: state.wallpaperFolderCount }) }}</span>
+          <button v-if="state.wallpaperFolderCount" class="btn-mini" @click="rotateWallpaperNow">{{ t('wallpaper.next') }}</button>
+          <button v-if="state.wallpaperFolderCount" class="btn-mini danger" @click="clearFolder">{{ t('wallpaper.clear') }}</button>
         </div>
         <input type="file" ref="folderInput" webkitdirectory multiple hidden @change="onFolder">
       </div>

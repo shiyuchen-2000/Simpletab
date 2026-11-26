@@ -13,6 +13,7 @@ import { openEditForm, moveOutFolder, closeForm } from './links'
 import { deletePreset } from './presets'
 import { resetPageLayout } from './layout'
 import { resetSettings } from './reset'
+import { t } from '../i18n'
 
 /* ---------- 视图切换 ---------- */
 export function setView(v) {
@@ -105,15 +106,15 @@ export function ctxAction(act) {
   } else if (act === 'out') {
     closeCtx(); moveOutFolder(id)
   } else if (act === 'dock') {
-    if (l) { l.inDock = true; save(); toast('已添加到拓展坞'); closeCtx() }
+    if (l) { l.inDock = true; save(); toast(t('ui.toast.docked')); closeCtx() }
   } else if (act === 'undock') {
-    if (l) { l.inDock = false; save(); toast('已从拓展坞删除'); closeCtx() }
+    if (l) { l.inDock = false; save(); toast(t('ui.toast.undocked')); closeCtx() }
   } else if (act === 'icon-auto') {
-    if (l) { l.iconMode = 'auto'; save(); toast('图标已切换为自动适配'); closeCtx() }
+    if (l) { l.iconMode = 'auto'; save(); toast(t('ui.toast.iconAuto')); closeCtx() }
   } else if (act === 'icon-text') {
-    if (l) { l.iconMode = 'text'; save(); toast('图标已切换为文字图标'); closeCtx() }
+    if (l) { l.iconMode = 'text'; save(); toast(t('ui.toast.iconText')); closeCtx() }
   } else if (act === 'confirm-undock') {
-    if (l) { closeCtx(); showConfirm('dock', null, null, l.id, '从拓展坞删除「' + l.title + '」？', '仅从拓展坞移除，链接不会被删除') }
+    if (l) { closeCtx(); showConfirm('dock', null, null, l.id, t('ui.confirm.undockTitle', { title: l.title }), t('ui.confirm.undockDesc')) }
   } else if (act === 'del') {
     closeCtx(); deleteLink(id)
   } else if (act === 'del-folder') {
@@ -122,19 +123,19 @@ export function ctxAction(act) {
 }
 /* 文件夹磁贴右键菜单：解散文件夹（二次确认） */
 export function buildFolderCtxItems(folderId) {
-  return [{ act: 'del-folder', label: '解散文件夹', icon: 'trash', danger: true }]
+  return [{ act: 'del-folder', label: t('ui.ctx.dissolveFolder'), icon: 'trash', danger: true }]
 }
 export function buildCtxItems(linkId, inFolder) {
   const l = state.links.find(x => x.id === linkId)
-  const items = [{ act: 'edit', label: '编辑', icon: 'edit' }]
-  if (inFolder) items.push({ act: 'out', label: '移出文件夹', icon: 'out' })
+  const items = [{ act: 'edit', label: t('ui.ctx.edit'), icon: 'edit' }]
+  if (inFolder) items.push({ act: 'out', label: t('ui.ctx.moveOut'), icon: 'out' })
   items.push(l && l.iconMode === 'text'
-    ? { act: 'icon-auto', label: '图标：自动适配', icon: 'image' }
-    : { act: 'icon-text', label: '图标：文字图标', icon: 'image' })
+    ? { act: 'icon-auto', label: t('ui.ctx.iconAuto'), icon: 'image' }
+    : { act: 'icon-text', label: t('ui.ctx.iconText'), icon: 'image' })
   items.push(l && l.inDock
-    ? { act: 'undock', label: '从拓展坞删除', icon: 'pin' }
-    : { act: 'dock', label: '添加到拓展坞', icon: 'pin' })
-  items.push({ act: 'del', label: '删除', icon: 'trash', danger: true })
+    ? { act: 'undock', label: t('ui.ctx.undock'), icon: 'pin' }
+    : { act: 'dock', label: t('ui.ctx.dock'), icon: 'pin' })
+  items.push({ act: 'del', label: t('ui.ctx.delete'), icon: 'trash', danger: true })
   return items
 }
 
@@ -152,10 +153,10 @@ export function confirmOk() {
   const c = ui.confirm
   if (c.kind === 'reset') {
     resetSettings()
-    toast('已重置所有设置')
+    toast(t('ui.toast.settingsReset'))
   } else if (c.kind === 'dock') {
     const l = state.links.find(x => x.id === c.dockId)
-    if (l) { l.inDock = false; toast('已从拓展坞删除「' + l.title + '」') }
+    if (l) { l.inDock = false; toast(t('ui.toast.undockedNamed', { title: l.title })) }
   } else if (c.kind === 'folder') {
     /* 先移除文件夹磁贴（播消失动画），链接待其动画结束（after-leave）再释放——
        避免「链接先出现让位、文件夹再消失补位」的两段移动 */
@@ -163,7 +164,7 @@ export function confirmOk() {
     state.folders = state.folders.filter(x => x.id !== fid)
     ui.pendingReleaseFid = fid
     closeFolder()
-    toast('文件夹已解散')
+    toast(t('ui.toast.folderDissolved'))
   } else if (c.kind === 'link') {
     const l = state.links.find(x => x.id === c.linkId)
     if (l) {
@@ -171,13 +172,13 @@ export function confirmOk() {
       state.links = state.links.filter(x => x.id !== c.linkId)
       if (fid) pruneEmptyFolders()
     }
-    toast('已删除')
+    toast(t('ui.toast.deleted'))
   } else if (c.kind === 'preset') {
     deletePreset(c.presetId)
-    toast('预设已删除')
+    toast(t('ui.toast.presetDeleted'))
   } else if (c.kind === 'layoutReset') {
     resetPageLayout()
-    toast('页面布局已重置')
+    toast(t('ui.toast.layoutReset'))
   }
   c.visible = false
   save()
@@ -192,16 +193,16 @@ export function confirmPurge() {
   state.folders = state.folders.filter(x => x.id !== fid)
   c.visible = false
   closeFolder()
-  toast('文件夹及内部链接已删除')
+  toast(t('ui.toast.purged'))
   save()
 }
 
 /* 删除确认入口（归入交互层：避免 folders/links 反向依赖 showConfirm 形成环） */
 export function deleteFolder(fid) {
   const f = state.folders.find(x => x.id === fid)
-  showConfirm('folder', null, fid, null, '删除文件夹「' + (f ? f.title : '') + '」？', '文件夹内链接将移出，不会删除')
+  showConfirm('folder', null, fid, null, t('ui.confirm.deleteFolderTitle', { title: f ? f.title : '' }), t('ui.confirm.deleteFolderDesc'))
 }
 export function deleteLink(id) {
   const l = state.links.find(x => x.id === id)
-  showConfirm('link', id, null, null, '删除「' + (l ? l.title : '') + '」？', '删除后不可恢复')
+  showConfirm('link', id, null, null, t('ui.confirm.deleteLinkTitle', { title: l ? l.title : '' }), t('ui.confirm.deleteLinkDesc'))
 }

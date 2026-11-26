@@ -22,5 +22,6 @@ export * from './bootCache'
 export * from './wallpaperThumb'
 export * from './reset'
 
-// 纯副作用模块（无导出）：材质与质感微调 / 动画维度 dataset
+// 纯副作用模块（无导出）：材质与质感微调 / 动画维度 dataset / 文档语言标记
 import './tune'
+import './locale'

@@ -42,7 +42,8 @@ html[data-style="glass"] .search-bar::before {
 /* 搜索框透明玻璃：去掉 blur（磨砂感来源），保留高透明，
    用材质 brightness 轻微压暗、saturate 微提鲜，再叠一层极淡主题色着色。 */
 html[data-style="glass"] .search-bar {
-  scale:1;
+  /* 首屏收起时用的"静止态 transform"，按搜索框动画模式取值（见下方） */
+  --search-rest-transform: translateZ(0);
   --liquid-filter: saturate(1.05) brightness(.96);
   --search-tint: rgba(var(--accent-rgb), .035);
   --search-glass: rgba(255,246,238, calc(var(--search-alpha) * .22));
@@ -111,23 +112,65 @@ html[data-style="glass"][data-theme="dark"] .search-bar:hover {
    跳过生成、只能等兜底。因此保持布局宽度，用独立 scale 做视觉收起；
    材质就绪后 lens.js 写入 data-lens-ready，本规则失效，scale/透明度平滑恢复。
    不支持折射的浏览器（data-lens-unsupported）不参与等待，直接显示。 */
-html[data-style="glass"]:not([data-lens-unsupported]) .search-bar:not([data-lens-ready]){
-  /* 只用 scaleX 收起：scaleX(0) 本身不可见，不需要 opacity 动画。
-     opacity 过渡会让 Chromium 延迟渲染 backdrop-filter，导致先看到纯底色 */
-  scale:0 1;
+html[data-style="glass"]:not([data-lens-unsupported]):not([data-motion="off"]) .search-bar:not([data-lens-ready]){
+  /* 用 transform: scaleX(0) 收起（不用独立 scale 属性：部分 Edge 版本不支持，
+     会导致规则失效、搜索框直接闪现）。与各动画模式的静止态 transform 组合，
+     收起时仍保留沉入/浮升的基础姿态。 */
+  transform: var(--search-rest-transform, translateZ(0)) scaleX(0);
   pointer-events:none;
 }
+html[data-style="glass"][data-search-anim="sink"] .search-bar {
+  --search-rest-transform: perspective(900px) rotateX(2deg);
+}
+html[data-style="glass"][data-search-anim="lift"] .search-bar {
+  --search-rest-transform: perspective(900px);
+}
 
-/* 设置下拉列表（齿轮菜单）：液态玻璃 + 边缘透镜。
-   原 --glass-strong（约 72% 白）会把折射盖住，这里换成薄着色，
-   让边缘弯折的背景真正透出来 */
+/* ---------- 文件夹面板复用链接页玻璃 ----------
+   面板原本自带 --glass-modal（约 80% 不透明）+ blur(26px)，与整页 .links-glass 的
+   全屏折射叠加，是打开文件夹时 GPU 开销的峰值来源。
+   毛玻璃风格下改为直接透出链接页玻璃，只留极淡着色保证文字对比，保留边框与投影维持层次。 */
+html[data-style="glass"] .folder-backdrop {
+  background: rgba(0, 15, 18, .08);
+}
+html[data-style="glass"] .folder-panel {
+  /* 底色保持透明，但需要一层轻磨砂：完全没有模糊时背后的壁纸纹理会透进磁贴，
+     文字对比不足。blur 半径比原来的 26px 小很多，开销显著降低 */
+  background: rgba(8, 20, 26, .18);
+  border-color: rgba(255, 255, 255, .16);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+}
+html[data-style="glass"][data-theme="light"] .folder-backdrop {
+  background: rgba(30, 20, 10, .04);
+}
+html[data-style="glass"][data-theme="light"] .folder-panel {
+  background: rgba(255, 255, 255, .24);
+  border-color: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* 设置下拉列表（齿轮菜单）：与搜索框同一套透明玻璃。
+   原先用 26% 纯白 + brightness(1.06)，在亮色壁纸上会把纹理抹平成一整片白，
+   看起来"发亮"；这里改成和搜索框一致的薄暖白着色 + 主题色 tint + 顶部高光。 */
 html[data-style="glass"] .dropdown {
-  background: rgba(255, 255, 255, .26);
+  --liquid-filter: saturate(1.05) brightness(.96);
+  background:
+    linear-gradient(180deg, rgba(255,248,240,.14), rgba(255,248,240,0) 55%),
+    linear-gradient(rgba(var(--accent-rgb), .035), rgba(var(--accent-rgb), .035)),
+    rgba(255,246,238, calc(var(--search-alpha) * .22));
+  border-color: rgba(13, 43, 46, .26);
   backdrop-filter: var(--liquid-filter) var(--glass-lens,);
   -webkit-backdrop-filter: var(--liquid-filter) var(--glass-lens,);
 }
 html[data-style="glass"][data-theme="dark"] .dropdown {
-  background: rgba(10, 18, 24, .32);
+  --liquid-filter: saturate(1.05) brightness(.9);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 55%),
+    linear-gradient(rgba(var(--accent-rgb), .05), rgba(var(--accent-rgb), .05)),
+    rgba(6, 16, 22, calc(var(--search-alpha) * .28));
+  border-color: rgba(255, 255, 255, .3);
 }
 
 /* 链接页背景不再直接模糊：模糊、提亮与边缘折射都交给上方的 .links-glass 玻璃层，

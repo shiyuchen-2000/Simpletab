@@ -9,4 +9,18 @@
 *::-webkit-scrollbar-thumb:hover{background:rgba(var(--accent-rgb),.5);background-clip:content-box;}
 *{scrollbar-width:thin;scrollbar-color:rgba(var(--accent-rgb),.4) transparent;}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+/* 低配模式（设置 → 材质与质感 → 关闭动效）：动画 / 过渡 / 背景模糊全部关闭，材质退回纯半透明实色。
+   放在组件序列之后 + !important，压过 liquid.css 的折射滤镜与各风格覆盖 */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after{
+  animation:none!important;transition:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+/* 链接页：去掉整页壁纸模糊与缩放（GPU 开销最大的两处），隐藏液态玻璃层，只保留暗化 */
+html[data-motion="off"] body.links-open .bg{filter:none!important;transform:none!important;}
+html[data-motion="off"] .links-glass{display:none!important;}
+/* 搜索框 hover 展开位移 / 设置弹窗悬停倾斜：避免失去过渡后瞬间跳位 */
+html[data-motion="off"] .search-wrap{transform:translate(-50%,-50%)!important;}
+html[data-motion="off"] .modal:has(.m-close:hover){transform:none!important;}
 @media (max-width:640px){.tile{width:88px;}.tile .t-ico{width:40px;height:40px;}.seg button{padding:.38rem .6rem;font-size:.8rem;}.dock{gap:10px;padding:9px 12px;border-radius:18px;}.dock-item{width:40px;height:40px;font-size:18px;}}

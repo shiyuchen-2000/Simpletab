@@ -5,6 +5,7 @@ import { faviconSrc, isDarkIcon } from '../store/faviconCache'
 import { onImgError, onImgLoad, letterStyle } from './iconFallback'
 import { computeInsertIndex } from './dragInsert'
 import LetterIco from './LetterIco.vue'
+import { t } from '../i18n'
 
 // 展示中的文件夹：打开时更新；关闭后保留引用直到退出动画结束，避免 v-if 立即卸载导致无动画
 const displayFolder = ref(null)   // 仅用于关闭动画期间保留旧文件夹
@@ -142,13 +143,13 @@ function showWheelHint() {
 }
 /* 新建空文件夹：生成不冲突名称，创建后聚焦打开 */
 function addFolder() {
-  const title = uniqueTitle('新文件夹', state.folders)
+  const title = uniqueTitle(t('ui.folder.newName'), state.folders)
   const f = { id: uid(), title }
   state.folders.push(f)
   save()
   const idx = state.folders.findIndex(x => x.id === f.id)
   goToIndex(idx)   // 聚焦并打开新文件夹
-  toast('已创建「' + title + '」')
+  toast(t('ui.links.created', { name: title }))
 }
 /* 滚轮切换锁：触控板一次滑动会连续触发 wheel，避免一次跳过多个文件夹 */
 let wheelLockedAt = 0
@@ -185,7 +186,7 @@ watch(() => ui.folderOpenId, async (id, prev) => {
     /* 关闭：缩略卡落回原文件夹磁贴位置（与面板关闭动画同步，约 200ms） */
     const mini = document.querySelector('.fp-mini-stack')
     const tile = prev ? document.querySelector(`.folder-tile[data-fid="${prev}"]`) : null
-    if (mini && tile) {
+    if (mini && tile && !state.motionOff) {
       const mr = mini.getBoundingClientRect()
       const tr = tile.getBoundingClientRect()
       const dx = Math.round((tr.left + tr.width / 2) - (mr.left + mr.width / 2))
@@ -231,12 +232,19 @@ watch(() => ui.folderOpenId, async (id, prev) => {
   const ml = parseFloat(miniPos.value.left) || 0
   const mt = parseFloat(miniPos.value.top) || 0
   panelOrigin.value = `${Math.round(ml + 44 - pl)}px ${Math.round(mt + 44 - pt)}px`
-  /* 缩略卡先飞入 320ms；面板入场由 body.folder-entering 延迟 280ms */
+  /* 缩略卡原地放大浮现（240ms）；面板入场由 body.folder-entering 延迟 160ms。
+     起点只保留指向磁贴的"方向感"，位移封顶 24px：磁贴可能在屏幕任意位置，
+     若按真实距离平移，最左和最右的体验差异很大（横跨半屏 vs 原地不动）。 */
   const mini = document.querySelector('.fp-mini-stack')
-  if (mini) {
+  if (mini && !state.motionOff) {
     const mr = mini.getBoundingClientRect()
-    const dx = Math.round(cx - (mr.left + mr.width / 2))
-    const dy = Math.round(cy - (mr.top + mr.height / 2))
+    const rawDx = cx - (mr.left + mr.width / 2)
+    const rawDy = cy - (mr.top + mr.height / 2)
+    const MAX_SHIFT = 24
+    const dist = Math.hypot(rawDx, rawDy) || 1
+    const k = Math.min(1, MAX_SHIFT / dist)
+    const dx = Math.round(rawDx * k)
+    const dy = Math.round(rawDy * k)
     mini.animate(
       [
         { transform: `translate(${dx}px, ${dy}px) scale(.72)`, opacity: 0 },
@@ -387,8 +395,8 @@ function openLink(l) { openLinkUrl(l.url) }
             <input v-if="editing" class="fp-title-input" v-model="editTitle"
                    @blur="commitEdit" @keydown.enter="commitEdit" @keydown.esc="editing = false">
             <span v-else class="fp-title" @dblclick="startEdit">{{ folder.title }}</span>
-            <span class="fp-count">{{ links.length }} 个链接</span>
-            <button class="fp-rm" title="删除文件夹（链接将移出）" @click="deleteFolder(folder.id)">
+            <span class="fp-count">{{ t('ui.folder.count', { n: links.length }) }}</span>
+            <button class="fp-rm" :title="t('ui.folder.deleteTitle')" @click="deleteFolder(folder.id)">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
             </button>
           </div>
@@ -422,10 +430,10 @@ function openLink(l) { openLinkUrl(l.url) }
       </div>
 
       <!-- 左右切换箭头 -->
-      <button class="cf-arrow cf-arrow-l" title="上一个文件夹" @click.stop="switchFolder(-1)">
+      <button class="cf-arrow cf-arrow-l" :title="t('ui.folder.prev')" @click.stop="switchFolder(-1)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
-      <button class="cf-arrow cf-arrow-r" title="下一个文件夹" @click.stop="switchFolder(1)">
+      <button class="cf-arrow cf-arrow-r" :title="t('ui.folder.next')" @click.stop="switchFolder(1)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
       </button>
 
@@ -433,12 +441,12 @@ function openLink(l) { openLinkUrl(l.url) }
       <div class="cf-dots">
         <!-- 滚轮切换提示：无背景无边框纯文字，打开时显示 5 秒消失 -->
         <Transition name="cfhint">
-          <span v-if="showHint" class="cf-hint">滚轮滚动以切换文件夹</span>
+          <span v-if="showHint" class="cf-hint">{{ t('ui.folder.hint') }}</span>
         </Transition>
         <button v-for="(f, i) in foldersList" :key="f.id" class="cf-dot"
                 :class="{ on: i === focusedIndex }" :title="f.title" @click.stop="goToIndex(i)"></button>
         <!-- 新建文件夹 -->
-        <button class="cf-add" title="新建文件夹" @click.stop="addFolder">
+        <button class="cf-add" :title="t('ui.folder.new')" @click.stop="addFolder">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </div>

@@ -18,6 +18,7 @@ import FolderPanel from './components/FolderPanel.vue'
 import DockBar from './components/DockBar.vue'
 import ToastView from './components/ToastView.vue'
 import TourGuide from './components/TourGuide.vue'
+import { t } from './i18n'
 
 const homeClasses = computed(() => ({
   hidden: state.view !== 'home',
@@ -37,14 +38,14 @@ const reduceMotion = ref(reduceMq.matches)
 const onReduceChange = e => { reduceMotion.value = e.matches }
 
 /* 播放状态：链接页暂停（blur 作用于静态帧，避免持续模糊运动视频的 GPU 开销）；
-   prefers-reduced-motion 下不播放，只显示首帧静态图 */
+   prefers-reduced-motion / 关闭动效下不播放，只显示首帧静态图 */
 function syncVideoPlayback() {
   const v = bgVideo.value
   if (!v) return
-  if (state.view === 'links' || reduceMotion.value) v.pause()
+  if (state.view === 'links' || reduceMotion.value || state.motionOff) v.pause()
   else v.play().catch(() => {})
 }
-watch([isVideoWallpaper, () => state.view, reduceMotion], syncVideoPlayback)
+watch([isVideoWallpaper, () => state.view, reduceMotion, () => state.motionOff], syncVideoPlayback)
 /* 新视频壁纸挂载后 video ref 才就绪，需 nextTick 后再同步一次播放状态 */
 watch(isVideoWallpaper, async on => {
   if (on) { await nextTick(); syncVideoPlayback() }
@@ -201,7 +202,7 @@ onBeforeUnmount(() => {
   <!-- 背景层（默认清新壁纸 / 图片 / 视频壁纸） -->
   <div class="bg" id="bg" :style="bgStyle">
     <video v-if="isVideoWallpaper" ref="bgVideo" class="bg-video"
-      :autoplay="!reduceMotion && state.view === 'home'"
+      :autoplay="!reduceMotion && !state.motionOff && state.view === 'home'"
       muted loop playsinline preload="metadata" :src="state.wallpaper"
       @loadeddata="syncVideoPlayback" @canplay="syncVideoPlayback"></video>
     <div class="bg-dim"></div>
@@ -258,6 +259,6 @@ onBeforeUnmount(() => {
   <!-- 实时预览：返回设置按钮 -->
   <button v-if="ui.preview" class="preview-back" @click="exitPreview">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-    返回设置
+    {{ t('ui.previewBack') }}
   </button>
 </template>

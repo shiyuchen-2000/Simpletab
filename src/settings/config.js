@@ -1,94 +1,104 @@
 // ============================================================
 // 设置弹窗配置：分组声明 / 选项枚举 / 开关字段映射 / 置灰规则（纯数据）
 // 供 SettingsModal 与 settings/ 下的行组件共用
+// 文案一律存 i18n key（titleKey / descKey / labelKey），渲染时用 t() 取当前语言
 // ============================================================
+import { t } from '../i18n'
 
-/* 每个设置行的标签与描述，用于搜索过滤。分组按「改哪块」分区，实时预览固定顶部不在此列 */
+/* 每个设置行的文案与搜索关键词。分组按「改哪块」分区，实时预览固定顶部不在此列 */
 export const GROUPS = [
   {
-    label: '外观预设',
+    labelKey: 'settings.groups.general',
     rows: [
-      { id: 'presets', title: '外观预设', desc: '一键应用整套外观，之后可展开逐项微调', keywords: ['外观预设', '预设', '一键应用', '整套外观', 'preset', '外观'] }
+      { id: 'lang', titleKey: 'settings.rows.lang.title', descKey: 'settings.rows.lang.desc', keywords: ['语言', 'language', 'locale', '中文', 'english'] }
     ]
   },
   {
-    label: '页面布局',
+    labelKey: 'settings.groups.appearance',
     rows: [
-      { id: 'pos', title: '时钟位置', desc: '预设摆放位置', keywords: ['时钟位置', '位置', 'top', 'mid', 'bottom', 'left', 'right'] },
-      { id: 'searchPos', title: '搜索框位置', desc: '预设摆放位置', keywords: ['搜索框位置', '位置', '顶部', '中部', '底部', '左上', '右上', 'search', 'pos'] },
-      { id: 'dockPos', title: '拓展坞位置', desc: '预设摆放位置', keywords: ['拓展坞位置', '位置', '顶部', '中部', '底部', '左上', '右上', 'dock', 'pos'] },
-      { id: 'layout', title: '自定义页面布局', desc: '拖拽调整时钟 / 搜索框 / 拓展坞的位置与大小', keywords: ['自定义', '页面布局', '布局', '拖拽', '位置', '大小', '调整', 'layout'] }
+      { id: 'presets', titleKey: 'settings.rows.presets.title', descKey: 'settings.rows.presets.desc', keywords: ['外观预设', '预设', '一键应用', '整套外观', 'preset', 'appearance'] }
     ]
   },
   {
-    label: '主题',
+    labelKey: 'settings.groups.layout',
     rows: [
-      { id: 'theme', title: '外观', desc: '亮色 / 黑暗 / 跟随系统', keywords: ['外观', '主题', '亮色', '黑暗', '跟随系统', 'theme'] },
-      { id: 'style', title: '风格', desc: '毛玻璃 / Fluent 2 设计风格，可随时切换', keywords: ['风格', '毛玻璃', 'Fluent', '设计', '微软', 'style'] },
-      { id: 'accentColor', title: '主题色', desc: '自定义强调色，按钮 / 图标 / 文字自动适配', keywords: ['主题色', '强调色', '自定义颜色', '颜色', 'accent', 'color'] },
-      { id: 'vignette', title: '壁纸暗角', desc: '在壁纸边缘添加黑色晕影，压暗壁纸', keywords: ['壁纸暗角', '暗角', '晕影', '压暗', 'vignette'] }
+      { id: 'pos', titleKey: 'settings.rows.pos.title', descKey: 'settings.rows.pos.desc', keywords: ['时钟位置', '位置', 'top', 'mid', 'bottom', 'left', 'right', 'clock', 'position'] },
+      { id: 'searchPos', titleKey: 'settings.rows.searchPos.title', descKey: 'settings.rows.searchPos.desc', keywords: ['搜索框位置', '位置', '顶部', '中部', '底部', '左上', '右上', 'search', 'position'] },
+      { id: 'dockPos', titleKey: 'settings.rows.dockPos.title', descKey: 'settings.rows.dockPos.desc', keywords: ['拓展坞位置', '位置', '顶部', '中部', '底部', '左上', '右上', 'dock', 'position'] },
+      { id: 'layout', titleKey: 'settings.rows.layout.title', descKey: 'settings.rows.layout.desc', keywords: ['自定义', '页面布局', '布局', '拖拽', '位置', '大小', '调整', 'layout', 'drag'] }
     ]
   },
   {
-    label: '材质与质感',
+    labelKey: 'settings.groups.theme',
     rows: [
-      { id: 'glass', title: '毛玻璃强度', desc: '面板与卡片的透明程度', keywords: ['毛玻璃', '强度', '透明', 'glass', '模糊'] },
-      { id: 'glassShine', title: '玻璃高光', desc: '在面板顶部添加高光反光边', keywords: ['玻璃高光', '高光', '反光', 'shine', '玻璃'] },
-      { id: 'radius', title: '卡片圆角', desc: '磁贴与拓展坞的圆角大小', keywords: ['圆角', 'radius', '卡片'] }
+      { id: 'theme', titleKey: 'settings.rows.theme.title', descKey: 'settings.rows.theme.desc', keywords: ['外观', '主题', '亮色', '黑暗', '跟随系统', 'theme', 'light', 'dark', 'system'] },
+      { id: 'style', titleKey: 'settings.rows.style.title', descKey: 'settings.rows.style.desc', keywords: ['风格', '毛玻璃', 'Fluent', '设计', '微软', 'style', 'glass', 'fluent', 'borderless'] },
+      { id: 'accentColor', titleKey: 'settings.rows.accentColor.title', descKey: 'settings.rows.accentColor.desc', keywords: ['主题色', '强调色', '自定义颜色', '颜色', 'accent', 'color'] },
+      { id: 'vignette', titleKey: 'settings.rows.vignette.title', descKey: 'settings.rows.vignette.desc', keywords: ['壁纸暗角', '暗角', '晕影', '压暗', 'vignette', 'wallpaper'] }
     ]
   },
   {
-    label: '时钟',
+    labelKey: 'settings.groups.material',
     rows: [
-      { id: 'hour', title: '时间格式', desc: '12 小时 / 24 小时', keywords: ['时间格式', '12小时', '24小时', 'hour', 'format'] },
-      { id: 'sec', title: '显示秒', desc: '在时间后显示秒数', keywords: ['显示秒', '秒', 'second'] },
-      { id: 'blink', title: '分隔符闪烁', desc: '时间冒号每秒闪烁', keywords: ['分隔符', '闪烁', '冒号', 'blink'] },
-      { id: 'clockColor', title: '时间颜色', desc: '自定义时钟文字颜色', keywords: ['时间颜色', '颜色', 'color'] },
-      { id: 'date', title: '显示日期', desc: '在时间下方显示日期', keywords: ['显示日期', '日期', 'date'] },
-      { id: 'dateFmt', title: '日期格式', desc: '日期显示样式', keywords: ['日期格式', '格式'] },
-      { id: 'dateColor', title: '日期颜色', desc: '自定义日期文字颜色', keywords: ['日期颜色', '颜色'] },
-      { id: 'autoColor', title: '自动适配颜色', desc: '根据壁纸自动匹配时间/日期颜色（主色+次色），开启后不可手动调色', keywords: ['自动适配', '壁纸', '颜色', '主色', 'auto'] },
-      { id: 'font', title: '时钟字体', desc: '从系统字体库中选择', keywords: ['时钟字体', '字体', 'font'] }
+      { id: 'glass', titleKey: 'settings.rows.glass.title', descKey: 'settings.rows.glass.desc', keywords: ['毛玻璃', '强度', '透明', 'glass', 'blur', 'opacity'] },
+      { id: 'glassShine', titleKey: 'settings.rows.glassShine.title', descKey: 'settings.rows.glassShine.desc', keywords: ['玻璃高光', '高光', '反光', 'shine', 'highlight'] },
+      { id: 'radius', titleKey: 'settings.rows.radius.title', descKey: 'settings.rows.radius.desc', keywords: ['圆角', 'radius', '卡片', 'corner'] },
+      { id: 'motion', titleKey: 'settings.rows.motion.title', descKey: 'settings.rows.motion.desc', warnKey: 'settings.rows.motion.warn', keywords: ['关闭动效', '动效', '动画', '性能', '低配', '省电', 'motion', 'performance', 'reduce', 'low-end'] }
     ]
   },
   {
-    label: '磁贴设置',
+    labelKey: 'settings.groups.clock',
     rows: [
-      { id: 'density', title: '卡片密度', desc: '磁贴间距与大小', keywords: ['密度', '间距', '紧凑', '宽松', 'density'] },
-      { id: 'iconShape', title: '图标形状', desc: '磁贴与拓展坞图标的形状', keywords: ['图标形状', '形状', '方形', '圆形', '半圆角', '圆角', 'icon', 'shape'] },
-      { id: 'iconSize', title: '图标尺寸', desc: '图标大小，可手动覆盖卡片密度预设', keywords: ['图标尺寸', '图标大小', '大小', '尺寸', 'icon', 'size'] },
-      { id: 'iconGlow', title: '图标光晕', desc: '图标底部光晕的强弱', keywords: ['图标光晕', '光晕', '阴影', '发光', 'glow'] },
-      { id: 'tileText', title: '磁贴名称', desc: '始终显示 / 悬浮显示 / 不显示', keywords: ['磁贴名称', '名称', '文字', '隐藏', 'label', 'text'] },
-      { id: 'tileHover', title: '悬浮动效', desc: '磁贴悬停上浮距离，调为 0 关闭', keywords: ['悬浮动效', '悬浮', '上浮', 'hover', '动效', '动画'] },
-      { id: 'openIn', title: '打开方式', desc: '点击链接时在新标签页或当前页打开', keywords: ['打开方式', '新标签页', '当前页', '新开', 'open', 'tab'] },
-      { id: 'tileEnter', title: '磁贴入场动画', desc: '进入链接页：整体淡入 / 依次落位', keywords: ['磁贴入场', '入场', '动画', '落位', '淡入', 'enter', 'tile'] },
-      { id: 'folderAnim', title: '文件夹展开动画', desc: '打开文件夹：正常缩放 / 3D 翻转', keywords: ['文件夹', '展开', '动画', '翻转', '缩放', 'folder', 'anim'] }
+      { id: 'hour', titleKey: 'settings.rows.hour.title', descKey: 'settings.rows.hour.desc', keywords: ['时间格式', '12小时', '24小时', 'hour', 'format', '12-hour', '24-hour'] },
+      { id: 'sec', titleKey: 'settings.rows.sec.title', descKey: 'settings.rows.sec.desc', keywords: ['显示秒', '秒', 'second', 'seconds'] },
+      { id: 'blink', titleKey: 'settings.rows.blink.title', descKey: 'settings.rows.blink.desc', keywords: ['分隔符', '闪烁', '冒号', 'blink', 'colon'] },
+      { id: 'clockColor', titleKey: 'settings.rows.clockColor.title', descKey: 'settings.rows.clockColor.desc', keywords: ['时间颜色', '颜色', 'color', 'clock'] },
+      { id: 'date', titleKey: 'settings.rows.date.title', descKey: 'settings.rows.date.desc', keywords: ['显示日期', '日期', 'date'] },
+      { id: 'dateFmt', titleKey: 'settings.rows.dateFmt.title', descKey: 'settings.rows.dateFmt.desc', keywords: ['日期格式', '格式', 'date', 'format'] },
+      { id: 'dateColor', titleKey: 'settings.rows.dateColor.title', descKey: 'settings.rows.dateColor.desc', keywords: ['日期颜色', '颜色', 'color', 'date'] },
+      { id: 'autoColor', titleKey: 'settings.rows.autoColor.title', descKey: 'settings.rows.autoColor.desc', keywords: ['自动适配', '壁纸', '颜色', '主色', 'auto', 'color', 'wallpaper'] },
+      { id: 'font', titleKey: 'settings.rows.font.title', descKey: 'settings.rows.font.desc', keywords: ['时钟字体', '字体', 'font', 'clock'] }
     ]
   },
   {
-    label: '搜索框',
+    labelKey: 'settings.groups.tiles',
     rows: [
-      { id: 'searchOpacity', title: '搜索框透明度', desc: '调节搜索框背景的透明程度', keywords: ['搜索框透明度', '搜索框', '透明度', 'search', 'opacity'] },
-      { id: 'searchRadius', title: '搜索框圆角', desc: '胶囊(29px)到方形(10px)之间调节，实时预览', keywords: ['搜索框圆角', '搜索框', '圆角', 'radius', '胶囊', '方形'] },
-      { id: 'searchAnim', title: '搜索框动画', desc: '聚焦时的 3D 动效：无 / 沉入 / 浮升', keywords: ['搜索框动画', '动画', '3D', '沉入', '浮升', '动效', '效果', 'search', 'anim'] },
-      { id: 'searchSwap', title: '交换位置', desc: '交换搜索引擎与搜索图标的位置', keywords: ['交换位置', '搜索引擎', '图标', '位置', 'swap', 'search'] },
-      { id: 'searchSuggest', title: '链接联想', desc: '输入链接标题时在搜索框下方联想，方向键选择、回车打开', keywords: ['链接联想', '联想', '搜索', '标题', '建议', 'suggest', 'link'] }
+      { id: 'density', titleKey: 'settings.rows.density.title', descKey: 'settings.rows.density.desc', keywords: ['密度', '间距', '紧凑', '宽松', 'density', 'spacing'] },
+      { id: 'iconShape', titleKey: 'settings.rows.iconShape.title', descKey: 'settings.rows.iconShape.desc', keywords: ['图标形状', '形状', '方形', '圆形', '半圆角', '圆角', 'icon', 'shape'] },
+      { id: 'iconSize', titleKey: 'settings.rows.iconSize.title', descKey: 'settings.rows.iconSize.desc', keywords: ['图标尺寸', '图标大小', '大小', '尺寸', 'icon', 'size'] },
+      { id: 'iconGlow', titleKey: 'settings.rows.iconGlow.title', descKey: 'settings.rows.iconGlow.desc', keywords: ['图标光晕', '光晕', '阴影', '发光', 'glow', 'shadow'] },
+      { id: 'tileText', titleKey: 'settings.rows.tileText.title', descKey: 'settings.rows.tileText.desc', keywords: ['磁贴名称', '名称', '文字', '隐藏', 'label', 'text'] },
+      { id: 'tileHover', titleKey: 'settings.rows.tileHover.title', descKey: 'settings.rows.tileHover.desc', keywords: ['悬浮动效', '悬浮', '上浮', 'hover', 'lift', 'motion'] },
+      { id: 'openIn', titleKey: 'settings.rows.openIn.title', descKey: 'settings.rows.openIn.desc', keywords: ['打开方式', '新标签页', '当前页', '新开', 'open', 'tab'] },
+      { id: 'tileEnter', titleKey: 'settings.rows.tileEnter.title', descKey: 'settings.rows.tileEnter.desc', keywords: ['磁贴入场', '入场', '动画', '落位', '淡入', 'enter', 'animation'] },
+      { id: 'folderAnim', titleKey: 'settings.rows.folderAnim.title', descKey: 'settings.rows.folderAnim.desc', keywords: ['文件夹', '展开', '动画', '翻转', '缩放', 'folder', 'animation'] }
     ]
   },
   {
-    label: '捷径拓展坞',
+    labelKey: 'settings.groups.search',
     rows: [
-      { id: 'dock', title: '显示拓展坞', desc: '在页面下侧显示快捷图标栏', keywords: ['显示拓展坞', '拓展坞', 'dock'] },
-      { id: 'dockCount', title: '图标数量', desc: '拓展坞最多显示的图标数', keywords: ['图标数量', '拓展坞', '数量'] },
-      { id: 'dockOpacity', title: '拓展坞透明度', desc: '调节拓展坞背景的透明程度', keywords: ['拓展坞透明度', '拓展坞', '透明度', 'dock', 'opacity'] },
-      { id: 'dockHover', title: '悬浮幅度', desc: '图标悬停浮起幅度，0 关闭', keywords: ['悬浮幅度', '悬浮', '浮起', '拓展坞', 'dock', 'hover'] },
-      { id: 'dockName', title: '悬浮名称', desc: '悬停图标时显示名称', keywords: ['悬浮名称', '名称', '拓展坞', 'dock', 'name'] }
+      { id: 'searchWidth', titleKey: 'settings.rows.searchWidth.title', descKey: 'settings.rows.searchWidth.desc', keywords: ['搜索宽度', '搜索框', '宽度', '宽', 'width', 'search'] },
+      { id: 'searchOpacity', titleKey: 'settings.rows.searchOpacity.title', descKey: 'settings.rows.searchOpacity.desc', keywords: ['搜索框透明度', '搜索框', '透明度', 'search', 'opacity'] },
+      { id: 'searchRadius', titleKey: 'settings.rows.searchRadius.title', descKey: 'settings.rows.searchRadius.desc', keywords: ['搜索框圆角', '搜索框', '圆角', 'radius', 'search'] },
+      { id: 'searchAnim', titleKey: 'settings.rows.searchAnim.title', descKey: 'settings.rows.searchAnim.desc', keywords: ['搜索框动画', '动画', '3D', '沉入', '浮升', '动效', 'search', 'animation'] },
+      { id: 'searchSwap', titleKey: 'settings.rows.searchSwap.title', descKey: 'settings.rows.searchSwap.desc', keywords: ['交换位置', '搜索引擎', '图标', '位置', 'swap', 'search'] },
+      { id: 'searchSuggest', titleKey: 'settings.rows.searchSuggest.title', descKey: 'settings.rows.searchSuggest.desc', keywords: ['链接联想', '联想', '搜索', '标题', '建议', 'suggest', 'link'] }
+    ]
+  },
+  {
+    labelKey: 'settings.groups.dock',
+    rows: [
+      { id: 'dock', titleKey: 'settings.rows.dock.title', descKey: 'settings.rows.dock.desc', keywords: ['显示拓展坞', '拓展坞', 'dock'] },
+      { id: 'dockCount', titleKey: 'settings.rows.dockCount.title', descKey: 'settings.rows.dockCount.desc', keywords: ['图标数量', '拓展坞', '数量', 'dock', 'count'] },
+      { id: 'dockOpacity', titleKey: 'settings.rows.dockOpacity.title', descKey: 'settings.rows.dockOpacity.desc', keywords: ['拓展坞透明度', '拓展坞', '透明度', 'dock', 'opacity'] },
+      { id: 'dockHover', titleKey: 'settings.rows.dockHover.title', descKey: 'settings.rows.dockHover.desc', keywords: ['悬浮幅度', '悬浮', '浮起', '拓展坞', 'dock', 'hover', 'lift'] },
+      { id: 'dockName', titleKey: 'settings.rows.dockName.title', descKey: 'settings.rows.dockName.desc', keywords: ['悬浮名称', '名称', '拓展坞', 'dock', 'name'] }
     ]
   }
 ]
 
 export const keywordMatch = (row, q) => {
-  const text = (row.title + row.desc + row.keywords.join(' ')).toLowerCase()
+  const text = (t(row.titleKey) + t(row.descKey) + row.keywords.join(' ')).toLowerCase()
   return q.split(/\s+/).every(k => text.includes(k))
 }
 /* 全部设置行与 id 映射：供「常用设置」栏按收藏 id 取回行配置 */
@@ -97,34 +107,36 @@ export const ROWS_BY_ID = Object.fromEntries(ALL_ROWS.map(r => [r.id, r]))
 /* 不提供收藏星标的设置项：页面布局（需弹窗实例）与外观预设（整块面板） */
 export const UNPINNABLE_ROWS = new Set(['layout', 'presets'])
 
-/* ---- 分段 / 下拉选项 ---- */
-export const hourOptions = [['12', '12 小时'], ['24', '24 小时']]
-export const posOptions = [['top', '顶部'], ['mid', '中部'], ['bottom', '底部'], ['left', '左上'], ['right', '右上']]
-export const themeOptions = [['light', '亮色'], ['dark', '黑暗'], ['system', '跟随系统']]
-export const styleOptions = [['glass', '毛玻璃'], ['fluent', 'Fluent 2'], ['borderless', '无界']]
+/* ---- 分段 / 下拉选项：label 存 i18n key，渲染时 t(label) ---- */
+export const hourOptions = [['12', 'settings.options.hour12'], ['24', 'settings.options.hour24']]
+export const posOptions = [['top', 'settings.options.pos.top'], ['mid', 'settings.options.pos.mid'], ['bottom', 'settings.options.pos.bottom'], ['left', 'settings.options.pos.left'], ['right', 'settings.options.pos.right']]
+export const themeOptions = [['light', 'settings.options.theme.light'], ['dark', 'settings.options.theme.dark'], ['system', 'settings.options.theme.system']]
+export const styleOptions = [['glass', 'settings.options.style.glass'], ['fluent', 'settings.options.style.fluent'], ['borderless', 'settings.options.style.borderless']]
 export const dateOptions = [
-  ['cn-long', '2026年8月14日 星期五'],
-  ['cn-short', '2026-08-14 周五'],
-  ['en-long', 'Friday, Aug 14, 2026'],
-  ['numeric', '08/14 周五'],
-  ['weekday', '星期五'],
-  ['lunar', '农历八月初七']
+  ['cn-long', 'settings.options.date.cnLong'],
+  ['cn-short', 'settings.options.date.cnShort'],
+  ['en-long', 'settings.options.date.enLong'],
+  ['numeric', 'settings.options.date.numeric'],
+  ['weekday', 'settings.options.date.weekday'],
+  ['lunar', 'settings.options.date.lunar']
 ]
 export const dockCountOptions = [['3', '3'], ['5', '5'], ['7', '7']]
-export const shapeOptions = [['rounded', '圆角'], ['square', '方形'], ['squircle', '半圆角'], ['circle', '圆形']]
-export const tileTextOptions = [['always', '始终显示'], ['hover', '悬浮显示'], ['none', '不显示']]
-export const searchAnimOptions = [['none', '无'], ['sink', '沉入'], ['lift', '浮升']]
-export const tileEnterOptions = [['fade', '整体淡入'], ['drop', '依次落位']]
-export const folderAnimOptions = [['normal', '正常缩放'], ['flip', '3D翻转']]
-export const densityOptions = [['compact', '紧凑'], ['comfort', '舒适'], ['spacious', '宽松']]
-export const openInOptions = [['new', '新标签页'], ['self', '当前页']]
+export const shapeOptions = [['rounded', 'settings.options.shape.rounded'], ['square', 'settings.options.shape.square'], ['squircle', 'settings.options.shape.squircle'], ['circle', 'settings.options.shape.circle']]
+export const tileTextOptions = [['always', 'settings.options.tileText.always'], ['hover', 'settings.options.tileText.hover'], ['none', 'settings.options.tileText.none']]
+export const searchAnimOptions = [['none', 'settings.options.searchAnim.none'], ['sink', 'settings.options.searchAnim.sink'], ['lift', 'settings.options.searchAnim.lift']]
+export const tileEnterOptions = [['fade', 'settings.options.tileEnter.fade'], ['drop', 'settings.options.tileEnter.drop']]
+export const folderAnimOptions = [['normal', 'settings.options.folderAnim.normal'], ['flip', 'settings.options.folderAnim.flip']]
+export const densityOptions = [['compact', 'settings.options.density.compact'], ['comfort', 'settings.options.density.comfort'], ['spacious', 'settings.options.density.spacious']]
+export const openInOptions = [['new', 'settings.options.openIn.new'], ['self', 'settings.options.openIn.self']]
+export const localeOptions = [['zh-CN', 'settings.options.locale.zh'], ['en-US', 'settings.options.locale.en']]
 
 /* 开关行字段映射（state 里的布尔字段名） */
-export const toggleField = { sec: 'showSeconds', blink: 'blink', date: 'showDate', dock: 'dockEnabled', vignette: 'wallpaperVignette', glassShine: 'glassShine', autoColor: 'autoColor', searchSwap: 'searchSwap', searchSuggest: 'searchSuggest', dockName: 'dockName' }
+export const toggleField = { sec: 'showSeconds', blink: 'blink', date: 'showDate', dock: 'dockEnabled', vignette: 'wallpaperVignette', glassShine: 'glassShine', autoColor: 'autoColor', searchSwap: 'searchSwap', searchSuggest: 'searchSuggest', dockName: 'dockName', motion: 'motionOff' }
 /* 材质类设置项：在 Fluent / 无界下按需置灰。
    Fluent：全部固定为 Fluent 规范值（CSS [data-style="fluent"] 覆盖）；置灰不可调。
    无界：仅去卡片化相关项固定；搜索框保持玻璃背景，其透明度 / 圆角仍可调 */
 export const FIXED_ROWS = ['glass', 'glassShine', 'radius', 'searchOpacity', 'searchRadius', 'dockOpacity', 'iconGlow', 'tileHover']
 
-/* 主题色：单一主色，按钮/图标/文字由 store 自动派生 */
-export const ACCENT_PRESETS = ['#FF8A3D', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#22C55E', '#EF4444', '#64748B']
+/* 主题色内置预设：只保留橙 / 蓝 / 紫 / 绿四个色相，其余交给用户自定义添加
+   单一主色，按钮/图标/文字由 store 自动派生 */
+export const ACCENT_PRESETS = ['#FF8A3D', '#3B82F6', '#8B5CF6', '#22C55E']

@@ -101,6 +101,9 @@
 [data-style="fluent"] .dropdown,[data-style="fluent"] .engine-dropdown,[data-style="fluent"] .fd-dropdown,
 [data-style="fluent"] .context-menu,[data-style="fluent"] .overlay-form,[data-style="fluent"] .confirm-box,
 [data-style="fluent"] .folder-panel,[data-style="fluent"] .tour-bubble,[data-style="fluent"] .toast{border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.1);}
+/* Fluent 面板是 94~97% 不透明的实色卡片，大半径模糊看不出任何效果却仍要 GPU 计算，
+   纯属浪费，直接去掉（Fluent 设计语言本就是实色卡片，不改底色） */
+[data-style="fluent"] .folder-panel{backdrop-filter:none;-webkit-backdrop-filter:none;}
 [data-style="fluent"] .engine-dropdown .ed-item,[data-style="fluent"] .fd-item{border-radius:6px;}
 [data-style="fluent"] .context-menu button{border-radius:6px;}
 /* 拓展坞 */

@@ -2,30 +2,32 @@
 /* 自定义预设：右侧滑出面板（透明无边框，分条动画加载），保存/删除默认预设不可删 */
 import { ref, computed, watch, onMounted } from 'vue'
 import { state, ui, toast, saveCurrentAsPreset } from '../../store'
+import { t } from '../../i18n'
 import { themeOptions, styleOptions, posOptions, dateOptions, densityOptions, shapeOptions, tileTextOptions, searchAnimOptions } from '../../settings/config'
 
 const emit = defineEmits(['close'])
 
-const findOpt = (arr, key) => { const x = arr.find(a => a[0] === key); return x ? x[1] : '' }
+const findOpt = (arr, key) => { const x = arr.find(a => a[0] === key); return x ? t(x[1]) : '' }
 const presetPanelRows = computed(() => [
-  { label: '外观', value: findOpt(themeOptions, state.theme) },
-  { label: '风格', value: findOpt(styleOptions, state.style) },
-  { label: '主题色', value: state.accentColor || '默认' },
-  { label: '时间格式', value: state.hour12 ? '12 小时' : '24 小时' },
-  { label: '时钟位置', value: findOpt(posOptions, state.clockPos) },
-  { label: '日期格式', value: state.dateFormat === 'lunar' ? '农历' : findOpt(dateOptions, state.dateFormat) },
-  { label: '卡片密度', value: findOpt(densityOptions, state.tileDensity) },
-  { label: '图标形状', value: findOpt(shapeOptions, state.iconShape) },
-  { label: '磁贴名称', value: findOpt(tileTextOptions, state.tileText) },
-  { label: '搜索动画', value: findOpt(searchAnimOptions, state.searchAnim) },
-  { label: '拓展坞', value: state.dockEnabled ? '显示' : '隐藏' }
+  { label: t('presets.panel.appearance'), value: findOpt(themeOptions, state.theme) },
+  { label: t('presets.panel.style'), value: findOpt(styleOptions, state.style) },
+  { label: t('presets.panel.accent'), value: state.accentColor || t('common.default') },
+  { label: t('presets.panel.hour'), value: state.hour12 ? t('settings.options.hour12') : t('settings.options.hour24') },
+  { label: t('presets.panel.clockPos'), value: findOpt(posOptions, state.clockPos) },
+  { label: t('presets.panel.dateFmt'), value: state.dateFormat === 'lunar' ? t('settings.options.date.lunar') : findOpt(dateOptions, state.dateFormat) },
+  { label: t('presets.panel.density'), value: findOpt(densityOptions, state.tileDensity) },
+  { label: t('presets.panel.iconShape'), value: findOpt(shapeOptions, state.iconShape) },
+  { label: t('presets.panel.tileText'), value: findOpt(tileTextOptions, state.tileText) },
+  { label: t('presets.panel.searchAnim'), value: findOpt(searchAnimOptions, state.searchAnim) },
+  { label: t('presets.panel.motion'), value: state.motionOff ? t('common.off') : t('common.on') },
+  { label: t('presets.panel.dock'), value: state.dockEnabled ? t('common.show') : t('common.hide') }
 ])
 const presetName = ref('')
 const presetDesc = ref('')
 const panelClosing = ref(false)
 /* 打开时重置默认名称 / 描述（父级 v-if 控制：每次打开组件重新挂载，onMounted 即初始化） */
 onMounted(() => {
-  presetName.value = '自定义' + (state.customPresets.length + 1)
+  presetName.value = t('presets.customName', { n: state.customPresets.length + 1 })
   presetDesc.value = ''
   panelClosing.value = false
 })
@@ -42,23 +44,23 @@ function closePresetPanel() {
   setTimeout(() => { panelClosing.value = false; emit('close') }, 760)
 }
 function savePreset() {
-  saveCurrentAsPreset(presetName.value.trim() || '自定义' + (state.customPresets.length + 1), presetDesc.value.trim())
+  saveCurrentAsPreset(presetName.value.trim() || t('presets.customName', { n: state.customPresets.length + 1 }), presetDesc.value.trim())
   emit('close')
-  toast('已保存为自定义预设')
+  toast(t('presets.saved'))
 }
 </script>
 
 <template>
   <div class="preset-panel" :class="{ closing: panelClosing }">
     <div class="pp-head">
-      <span class="pp-title">当前设置</span>
-      <button class="pp-close" title="关闭" @click="closePresetPanel">
+      <span class="pp-title">{{ t('presets.panelTitle') }}</span>
+      <button class="pp-close" :title="t('common.close')" @click="closePresetPanel">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
       </button>
     </div>
     <div class="pp-fields">
-      <input v-model="presetName" class="pp-input" placeholder="预设名称" maxlength="20" spellcheck="false">
-      <input v-model="presetDesc" class="pp-input" placeholder="预设描述（可选）" maxlength="40" spellcheck="false">
+      <input v-model="presetName" class="pp-input" :placeholder="t('presets.namePlaceholder')" maxlength="20" spellcheck="false">
+      <input v-model="presetDesc" class="pp-input" :placeholder="t('presets.descPlaceholder')" maxlength="40" spellcheck="false">
     </div>
     <div class="pp-list">
       <div v-for="(it, idx) in presetPanelRows" :key="it.label" class="pp-item" :style="{ animationDelay: (idx * 70) + 'ms' }">
@@ -66,7 +68,7 @@ function savePreset() {
       </div>
     </div>
     <div class="pp-save">
-      <button class="btn btn-primary" @click="savePreset">保存当前预设</button>
+      <button class="btn btn-primary" @click="savePreset">{{ t('presets.saveCurrent') }}</button>
     </div>
   </div>
 </template>

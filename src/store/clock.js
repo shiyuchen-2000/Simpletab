@@ -46,6 +46,8 @@ const LUNAR_INFO = [
 const LUNAR_MONTHS = ['正','二','三','四','五','六','七','八','九','十','冬','腊']
 const LUNAR_DAYS = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十']
 const WEEK_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const WEEK_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const MONTH_SHORT_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 function lunarLeapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf }
 function lunarLeapDays(y) { return lunarLeapMonth(y) ? (LUNAR_INFO[y - 1900] & 0x10000 ? 30 : 29) : 0 }
@@ -80,17 +82,29 @@ function solarToLunar(date) {
 export function formatDate(d, fmt) {
   const y = d.getFullYear(), mo = d.getMonth(), da = d.getDate(), wd = d.getDay()
   const p = n => String(n).padStart(2, '0')
+  const en = state.locale === 'en-US'
   switch (fmt) {
-    case 'cn-long': return `${y}年${mo + 1}月${da}日 星期${WEEKS[wd]}`
-    case 'cn-short': return `${y}-${p(mo + 1)}-${p(da)} 周${WEEKS[wd]}`
+    /* 日期格式是用户选的「样式」，但文字跟随界面语言：英文下所有样式都输出英文 */
+    case 'cn-long': return en
+      ? `${WEEK_EN[wd]}, ${MONTH_EN[mo]} ${da}, ${y}`
+      : `${y}年${mo + 1}月${da}日 星期${WEEKS[wd]}`
+    case 'cn-short': return en
+      ? `${MONTH_SHORT_EN[mo]} ${da}, ${y}`
+      : `${y}-${p(mo + 1)}-${p(da)} 周${WEEKS[wd]}`
     case 'en-long': return `${WEEK_EN[wd]}, ${MONTH_EN[mo]} ${da}, ${y}`
-    case 'numeric': return `${p(mo + 1)}/${p(da)} 周${WEEKS[wd]}`
-    case 'weekday': return `星期${WEEKS[wd]}`
+    case 'numeric': return en
+      ? `${p(mo + 1)}/${p(da)} ${WEEK_SHORT_EN[wd]}`
+      : `${p(mo + 1)}/${p(da)} 周${WEEKS[wd]}`
+    case 'weekday': return en ? WEEK_EN[wd] : `星期${WEEKS[wd]}`
     case 'lunar': {
       const l = solarToLunar(d)
-      return `农历${l.isLeap ? '闰' : ''}${LUNAR_MONTHS[l.month - 1]}月${LUNAR_DAYS[l.day - 1]}`
+      return en
+        ? `Lunar ${l.month}/${l.day}${l.isLeap ? ' (leap)' : ''}`
+        : `农历${l.isLeap ? '闰' : ''}${LUNAR_MONTHS[l.month - 1]}月${LUNAR_DAYS[l.day - 1]}`
     }
-    default: return `${y}年${mo + 1}月${da}日 星期${WEEKS[wd]}`
+    default: return en
+      ? `${WEEK_EN[wd]}, ${MONTH_EN[mo]} ${da}, ${y}`
+      : `${y}年${mo + 1}月${da}日 星期${WEEKS[wd]}`
   }
 }
 /* ---------- 自动适配时间/日期颜色（开关，换壁纸动态调整） ---------- */
@@ -173,7 +187,11 @@ watch(() => [state.wallpaper, state.wallpaperType, state.autoColor], () => { if 
 export const clockParts = () => {
   const d = ui.now
   let h = d.getHours(), am = ''
-  if (state.hour12) { am = h < 12 ? '上午' : '下午'; h = h % 12 || 12 }
+  if (state.hour12) {
+    const en = state.locale === 'en-US'
+    am = h < 12 ? (en ? 'AM' : '上午') : (en ? 'PM' : '下午')
+    h = h % 12 || 12
+  }
   return {
     h: String(h).padStart(2, '0'),
     m: String(d.getMinutes()).padStart(2, '0'),

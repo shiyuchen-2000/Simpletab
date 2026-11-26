@@ -5,6 +5,7 @@ import { faviconSrc, isDarkIcon } from '../store/faviconCache'
 import { onImgError as onTileImgError, onImgLoad as onTileImgLoad, letterStyle } from './iconFallback'
 import { computeInsertIndex } from './dragInsert'
 import LetterIco from './LetterIco.vue'
+import { t } from '../i18n'
 
 const areaRef = ref(null)
 const draggingId = ref(null)
@@ -129,7 +130,7 @@ function onLinkDrop(e, l) {
     if (lid !== l.id) {
       /* 合并：图标先移入（播消失动画），文件夹在 after-leave（图标消失结束）时 push */
       pendingFolder.value = mergeLinksToFolder(lid, l.id)
-      toast('已创建「新文件夹」')
+      toast(t('ui.links.createdFolder'))
       areaRef.value?.$el?.classList.add('tile-anim')   // 动画全程隐藏滚动条（覆盖动画类间隙）
     }
     mergeTargetId.value = null
@@ -146,7 +147,7 @@ function onFolderDrop(e, fid) {
   if (lid) {
     const l = state.links.find(x => x.id === lid)
     const f = state.folders.find(x => x.id === fid)
-    if (l && f) { l.folderId = fid; save(); toast('已移入「' + f.title + '」') }
+    if (l && f) { l.folderId = fid; save(); toast(t('ui.links.movedTo', { folder: f.title })) }
     return
   }
   // 文件夹拖到另一文件夹磁贴上：把被拖文件夹插入到目标文件夹之前
@@ -210,6 +211,8 @@ function animateTileShifts() {
     now.set(key, { x: r.left, y: r.top })
     rects.push({ el, key, rect: r })
   })
+  /* 低配模式：跳过补位动画，但记录位置作为下次基准 */
+  if (state.motionOff) { prevTileRects = now; return }
   /* 行数变化（1 行 ↔ 2 行）时换行无法用位移动画表达，直接重排，避免"抽搐"似的补位动画 */
   if (rowCount(prevTileRects) === rowCount(now)) {
     for (const { el, key, rect } of rects) {
@@ -370,7 +373,7 @@ function onAreaDrop(e) {
       <div class="t-name">{{ f.title }}</div>
       <!-- 移入文件夹提示徽标（拖拽链接悬停时出现） -->
       <Transition name="mg">
-        <div v-if="dragInFid === f.id" class="merge-badge fdir-badge" title="移入文件夹">
+        <div v-if="dragInFid === f.id" class="merge-badge fdir-badge" :title="t('ui.links.mergeHint')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2Z"/><path d="M12 11v6"/><path d="m9 14 3 3 3-3"/></svg>
         </div>
       </Transition>
@@ -392,7 +395,7 @@ function onAreaDrop(e) {
       <div class="t-name">{{ l.title }}</div>
       <!-- 合并预览徽标：松手创建文件夹 -->
       <Transition name="mg">
-        <div v-if="mergeTargetId === l.id" class="merge-badge" title="松手创建文件夹">
+        <div v-if="mergeTargetId === l.id" class="merge-badge" :title="t('ui.links.mergeCreate')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
         </div>
       </Transition>

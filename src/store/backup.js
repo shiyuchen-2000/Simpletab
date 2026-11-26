@@ -3,14 +3,15 @@
 // 导出不含壁纸（壁纸走 IndexedDB，本设备独立）；导入为整体覆盖
 // ============================================================
 import { state, save, readSyncState, normalizeUrl, uid, DEFAULT_ENGINES } from './index'
+import { t } from '../i18n'
 
 const APP_TAG = 'SimpleTab'
 
 /* 校验导入数据，合法返回 ''，否则返回错误文案 */
 function validate(data) {
-  if (!data || typeof data !== 'object' || data.app !== APP_TAG) return '不是有效的 SimpleTab 配置文件'
+  if (!data || typeof data !== 'object' || data.app !== APP_TAG) return t('data.err.invalidFile')
   const s = data.data && data.data.state
-  if (!s || typeof s !== 'object' || !Array.isArray(s.links) || !Array.isArray(s.folders)) return '配置内容不完整，请检查文件'
+  if (!s || typeof s !== 'object' || !Array.isArray(s.links) || !Array.isArray(s.folders)) return t('data.err.incomplete')
   return ''
 }
 
@@ -51,7 +52,7 @@ const sanitizeLink = l => {
 const sanitizeFolder = f => {
   if (!f || typeof f !== 'object' || Array.isArray(f)) return null
   if (typeof f.id !== 'string') return null
-  return { ...f, title: typeof f.title === 'string' ? f.title : '未命名文件夹' }
+  return { ...f, title: typeof f.title === 'string' ? f.title : t('ui.folder.unnamed') }
 }
 /* 搜索引擎清洗：url 必须 http/https 且含 {q} 占位符，否则丢弃 */
 const sanitizeEngine = e => {
@@ -64,7 +65,7 @@ const sanitizeEngine = e => {
 export function applyImport(data, opts = { settings: true, links: true }) {
   const err = validate(data)
   if (err) return err
-  if (!opts.settings && !opts.links) return '请至少选择一项导入内容'
+  if (!opts.settings && !opts.links) return t('data.err.pickOne')
   const s = data.data.state
   if (opts.settings) {
     for (const k of Object.keys(s)) {

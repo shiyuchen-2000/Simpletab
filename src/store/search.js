@@ -5,13 +5,14 @@
 import { state, ui, toast } from './state'
 import { save } from './persistence'
 import { uid } from './utils'
+import { t } from '../i18n'
 
 export function setEngine(key) {
   const eng = state.engines.find(x => x.key === key)
   if (!eng || eng.key === state.engine) return
   state.engine = eng.key
   save()
-  toast('已切换至 ' + eng.name)
+  toast(t('ui.search.switched', { name: eng.name }))
 }
 export function cycleEngine() {
   const list = state.engines
@@ -23,7 +24,7 @@ export function cycleEngine() {
 }
 export function doSearch() {
   /* 实时预览模式：禁止搜索跳转（与禁止访问链接一致） */
-  if (ui.preview) { toast('预览模式下不可搜索'); return }
+  if (ui.preview) { toast(t('ui.search.previewBlocked')); return }
   const q = ui.searchQuery.trim()
   if (!q) return
   const eng = state.engines.find(x => x.key === state.engine)

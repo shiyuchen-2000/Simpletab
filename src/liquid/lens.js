@@ -39,6 +39,19 @@ const SETTLE_MS = 140
 
 const SVG = 'http://www.w3.org/2000/svg'
 
+/* 页面隐藏时先不触发首屏展开：Edge/Chrome 可能预加载新标签页，
+   页面在后台完成材质加载并播完动画，用户切过去时已经看不到展开过程。
+   等页面真正可见后再执行，保证动画发生在用户眼前。 */
+export function whenVisible(fn) {
+  if (typeof document === 'undefined' || document.visibilityState === 'visible') { fn(); return }
+  const onVisible = () => {
+    if (document.visibilityState !== 'visible') return
+    document.removeEventListener('visibilitychange', onVisible)
+    fn()
+  }
+  document.addEventListener('visibilitychange', onVisible)
+}
+
 // 只有 Chromium 支持 backdrop-filter 中的 url()
 export function isLensSupported() {
   if (typeof CSS === 'undefined' || !CSS.supports?.('backdrop-filter', 'url(#a)')) return false
@@ -243,7 +256,10 @@ export function liquidGlass(el, options = {}) {
     if (!readyMarked) {
       readyMarked = true
       const mark = () => { if (el.isConnected) el.dataset.lensReady = '' }
-      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(mark, 80)))
+      /* 预加载的页面是 hidden：先记下材质已就绪，等可见时再展开 */
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        whenVisible(() => setTimeout(mark, 80))
+      }))
     }
     // 让新滤镜先绘制，再移除旧滤镜
     if (previous) requestAnimationFrame(() => requestAnimationFrame(() => previous.lens.host.remove()))

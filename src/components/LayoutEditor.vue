@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ui, state, save, resolveLayout, applyLayoutVars } from '../store'
+import NumberField from './settings/NumberField.vue'
+import { t } from '../i18n'
 
 /* 页面布局全屏编辑器：虚线框占位拖拽（无遮罩），实时驱动真实元素位置预览；
    虚线框尺寸按真实元素测量；虚线框/工具栏均直接 DOM 拖拽，保证跟手无瞬移 */
@@ -142,7 +144,8 @@ function saveLayout() {
   /* 只保存坐标/大小/宽度字段，不含测量用临时字段 */
   state.layoutCustom = {
     clock: { x: edit.value.clock.x, y: edit.value.clock.y, size: edit.value.clock.size },
-    search: { x: edit.value.search.x, y: edit.value.search.y, width: edit.value.search.width },
+    /* 宽度已迁到「设置 → 搜索框 → 搜索宽度」，布局只保存坐标 */
+    search: { x: edit.value.search.x, y: edit.value.search.y },
     dock: { x: edit.value.dock.x, y: edit.value.dock.y }
   }
   save(); ui.layoutEdit = false   // 保存后直接回到搜索页（主页）
@@ -151,6 +154,7 @@ function cancelLayout() { applyLayoutVars(); ui.layoutEdit = false; ui.modal = '
 /* 重置：清除自定义并恢复默认居中布局（时钟顶 / 搜索框中 / 拓展坞底） */
 function resetLayout() {
   state.layoutCustom = null
+  state.searchWidth = null
   state.clockPos = 'top'
   state.searchPos = 'mid'
   state.dockPos = 'bottom'
@@ -172,18 +176,17 @@ onBeforeUnmount(() => {
          class="le-handle" :class="'le-' + k"
          :style="handleStyle(k)"
          @mousedown="startDrag(k, $event)">
-      <span>{{ k === 'clock' ? '时钟' : k === 'search' ? '搜索框' : '拓展坞' }}</span>
+      <span>{{ k === 'clock' ? t('ui.layout.clock') : k === 'search' ? t('ui.layout.search') : t('ui.layout.dock') }}</span>
     </div>
     <div class="le-bar" @mousedown="onBarDown">
-      <span class="le-grip" title="按住可拖动工具栏">
+      <span class="le-grip" :title="t('ui.layout.dragBar')">
         <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.3"/><circle cx="8" cy="2" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="2" cy="14" r="1.3"/><circle cx="8" cy="14" r="1.3"/></svg>
       </span>
-      <em class="le-hint">拖动虚线框调整位置，元素实时跟随</em>
-      <label>时钟大小<input type="range" min="80" max="150" :value="edit && edit.clock.size" @input="setSize('clock', 'size', $event.target.value)"><b>{{ edit ? edit.clock.size : 100 }}%</b></label>
-      <label>搜索宽度<input type="range" min="240" max="720" :value="edit && edit.search.width" @input="setSize('search', 'width', $event.target.value)"><b>{{ edit ? edit.search.width : 400 }}px</b></label>
-      <button class="btn-mini" @click="resetLayout">重置</button>
-      <button class="btn btn-ghost" @click="cancelLayout">取消</button>
-      <button class="btn btn-primary" @click="saveLayout">保存布局</button>
+      <em class="le-hint">{{ t('ui.layout.hint') }}</em>
+      <label>{{ t('ui.layout.clockSize') }}<input type="range" min="80" max="150" :value="edit && edit.clock.size" @input="setSize('clock', 'size', $event.target.value)"><NumberField :model-value="edit ? edit.clock.size : 100" :min="80" :max="150" unit="%" @update:model-value="v => setSize('clock', 'size', v)" /></label>
+      <button class="btn-mini" @click="resetLayout">{{ t('ui.layout.reset') }}</button>
+      <button class="btn btn-ghost" @click="cancelLayout">{{ t('ui.layout.cancel') }}</button>
+      <button class="btn btn-primary" @click="saveLayout">{{ t('ui.layout.save') }}</button>
     </div>
   </div>
 </template>

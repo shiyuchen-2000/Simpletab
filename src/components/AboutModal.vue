@@ -2,12 +2,13 @@
 import { ref, watch, nextTick } from 'vue'
 import { ui } from '../store'
 import { useGearModal } from '../store/useGearModal'
+import { t } from '../i18n'
 
 /* 更新日志：新版本在上。items 为 { t, tag }，tag: 'new' 新增（绿）/ 'opt' 优化（蓝）/ 'fix' 修复（黄），缺省无标签 */
 const TAG_MAP = {
-  new: { cls: 'cl-new', text: '新增' },
-  opt: { cls: 'cl-opt', text: '优化' },
-  fix: { cls: 'cl-fix', text: '修复' }
+  new: { cls: 'cl-new', text: 'ui.about.tagNew' },
+  opt: { cls: 'cl-opt', text: 'ui.about.tagOpt' },
+  fix: { cls: 'cl-fix', text: 'ui.about.tagFix' }
 }
 const ALL_CHANGES = [
   {
@@ -132,17 +133,17 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('about')
           <img src="/icons/icon300.png" alt="SimpleTab">
         </div>
         <div class="am-info">
-          <div class="am-name">SimpleTab 简页</div>
+          <div class="am-name">{{ t('ui.about.name') }}</div>
           <div class="am-meta">
             <span class="am-chip">v1.7.7</span>
-            <span>作者 · 史宇辰</span>
+            <span>{{ t('ui.about.author') }}</span>
           </div>
         </div>
       </div>
 
       <div class="am-sep"></div>
 
-      <div class="am-log-head">更新日志</div>
+      <div class="am-log-head">{{ t('ui.about.changelog') }}</div>
       <div class="changelog" @scroll="onLogScroll">
         <div v-for="c in CHANGES" :key="c.ver" class="cl-item">
           <div class="cl-head">
@@ -151,7 +152,7 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('about')
           </div>
           <ul>
             <li v-for="(it, i) in c.items" :key="i">
-              <span v-if="TAG_MAP[it.tag]" class="cl-tag" :class="TAG_MAP[it.tag].cls">{{ TAG_MAP[it.tag].text }}</span>
+              <span v-if="TAG_MAP[it.tag]" class="cl-tag" :class="TAG_MAP[it.tag].cls">{{ t(TAG_MAP[it.tag].text) }}</span>
               <span>{{ it.t }}</span>
             </li>
           </ul>
@@ -160,8 +161,8 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('about')
         <!-- 1.4.0 及更早：折叠为「早期版本」 -->
         <div class="cl-item cl-early">
           <button type="button" class="cl-early-head" :class="{ open: earlyOpen }" @click="earlyOpen = !earlyOpen">
-            <span class="cl-ver">早期版本</span>
-            <span class="cl-date">v1.4.0 及更早</span>
+            <span class="cl-ver">{{ t('ui.about.early') }}</span>
+            <span class="cl-date">{{ t('ui.about.earlyDate') }}</span>
             <svg class="cl-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div v-show="earlyOpen" class="cl-early-body">
@@ -169,7 +170,7 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('about')
               <span class="cl-ver">{{ c.ver }}</span>
               <ul>
                 <li v-for="(it, i) in c.items" :key="i">
-                  <span v-if="TAG_MAP[it.tag]" class="cl-tag" :class="TAG_MAP[it.tag].cls">{{ TAG_MAP[it.tag].text }}</span>
+                  <span v-if="TAG_MAP[it.tag]" class="cl-tag" :class="TAG_MAP[it.tag].cls">{{ t(TAG_MAP[it.tag].text) }}</span>
                   <span>{{ it.t }}</span>
                 </li>
               </ul>

@@ -4,6 +4,12 @@
    ===================================================== */
 /* —— 磁贴：去掉卡片框，仅图标 + 名称 —— */
 [data-style="borderless"] .tile{background:transparent;border-color:transparent;box-shadow:none;}
+/* 亮/暗主题的磁贴底色规则（links.css 的 [data-theme] .tile:not(.add)）特异性更高，
+   无界下需同权重覆盖，否则磁贴会残留淡色背景。只清磁贴，保留 .t-ico 图标底托 */
+[data-theme="light"][data-style="borderless"] .tile:not(.add),
+[data-theme="dark"][data-style="borderless"] .tile:not(.add),
+[data-theme="light"][data-style="borderless"] .tile:not(.add):hover,
+[data-theme="dark"][data-style="borderless"] .tile:not(.add):hover{background:transparent;}
 /* 无界没有卡片边界，原 16px 上留白会把图标+名称整体推低；
    压缩上留白并把上下调匀，让内容在网格行里视觉居中 */
 [data-style="borderless"] .link-area .tile,
@@ -58,9 +64,24 @@ html[data-style="borderless"] body .link-area{
 /* 无界：拓展坞透明化（位置由独立布局坐标控制） */
 [data-style="borderless"] .dock{max-width:calc(100vw - 48px);}
 
+/* 无界：文件夹面板完全去卡片化——遮罩与面板均无背景、无边框、无投影，
+   内容（图标底托、缩略图、名称）直接浮在页面上；缩略图/图标底托样式不动 */
+[data-style="borderless"] .folder-backdrop,
+[data-theme="light"][data-style="borderless"] .folder-backdrop,
+[data-theme="dark"][data-style="borderless"] .folder-backdrop{background:transparent;}
+/* 主题前缀规则（暗色浮层描边）特异性更高，需同权重覆盖，否则暗色下仍留边框 */
+[data-style="borderless"] .folder-panel,
+[data-theme="light"][data-style="borderless"] .folder-panel,
+[data-theme="dark"][data-style="borderless"] .folder-panel{background:transparent;border-color:transparent;box-shadow:none;}
+
 /* 无界：添加/编辑链接表单更不透明，避免与背景图标混合 */
 [data-style="borderless"] .overlay-form{background:rgba(255,255,255,.94);}
 [data-theme="dark"][data-style="borderless"] .overlay-form{background:rgba(10,17,26,.95);}
 
 /* 无界：时钟宽度与「缩短状态」的搜索框一致（min(400px,78vw)），上下成列对齐 */
 [data-style="borderless"] #clockWrap{width:min(400px,78vw);}
+
+/* 无界：取消主页入场位移。viewRise 的 transform 会让 #homeSection 成为 fixed 搜索框的
+   包含块，切回搜索页时搜索框跟着下移 18px 再归位，观感是"卡顿一下"；
+   无界本身动效克制，直接去掉这段位移 */
+html[data-style="borderless"] #homeSection.view-enter{animation:none;}

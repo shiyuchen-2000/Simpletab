@@ -4,6 +4,7 @@ import { state, dockVisible, letterOf, openCtxAt, openLinkUrl, save, dockListOrd
 import { faviconSrc, isDarkIcon } from '../store/faviconCache'
 import { onImgError, onImgLoad } from './iconFallback'
 import LetterIco from './LetterIco.vue'
+import { t } from '../i18n'
 
 const dockList = computed(() => dockListOrdered().slice(0, state.dockCount || 7))
 const visible = computed(() => dockVisible())
@@ -102,7 +103,7 @@ function onDockDragEnd(e) {
 }
 function onItemCtx(e, l) {
   e.preventDefault(); e.stopPropagation()
-  openCtxAt(e, [{ act: 'confirm-undock', label: '从拓展坞删除', icon: 'pin' }], l.id, false)
+  openCtxAt(e, [{ act: 'confirm-undock', label: t('ui.ctx.undock'), icon: 'pin' }], l.id, false)
 }
 </script>
 

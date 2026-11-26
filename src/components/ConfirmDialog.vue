@@ -1,8 +1,9 @@
 <script setup>
 import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import { ui, confirmOk, confirmCancel, confirmPurge } from '../store'
+import { t } from '../i18n'
 
-const okText = computed(() => (ui.confirm.kind === 'reset' || ui.confirm.kind === 'layoutReset') ? '重置' : '删除')
+const okText = computed(() => (ui.confirm.kind === 'reset' || ui.confirm.kind === 'layoutReset') ? t('ui.confirm.reset') : t('ui.confirm.delete'))
 /* 彻底删除二次确认：第一次点击进入待确认态，3 秒不操作自动复位，第二次点击才执行 */
 const purgeArmed = ref(false)
 let purgeTimer = null
@@ -30,10 +31,10 @@ onBeforeUnmount(resetPurgeTimer)
       <div class="c-t">{{ ui.confirm.title }}</div>
       <div class="c-d">{{ ui.confirm.desc }}</div>
       <div class="c-actions">
-        <button class="btn btn-ghost" @click="confirmCancel">取消</button>
+        <button class="btn btn-ghost" @click="confirmCancel">{{ t('ui.confirm.cancel') }}</button>
         <button class="btn btn-danger" @click="confirmOk">{{ okText }}</button>
         <button v-if="ui.confirm.kind === 'folder'" class="btn c-purge" :class="{ armed: purgeArmed }" @click="onPurge">
-          {{ purgeArmed ? '确认彻底删除？' : '彻底删除' }}
+          {{ purgeArmed ? t('ui.confirm.purgeConfirm') : t('ui.confirm.purge') }}
         </button>
       </div>
     </div>

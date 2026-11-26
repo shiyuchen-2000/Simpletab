@@ -7,6 +7,7 @@ import { state, toast } from './state'
 import { save } from './persistence'
 import { loadWallpaperBlob, saveFolderImage, loadFolderImage, clearFolderImages, kindOfBlob } from './wallpaperDB'
 import { saveWallpaperThumb, clearWallpaperThumb } from './wallpaperThumb'
+import { t } from '../i18n'
 
 const WALLPAPER_MAX_DIM = 3840
 function wphAsAlpha(ctx, w, h) {
@@ -87,13 +88,13 @@ export function rotateWallpaperNow() {
 }
 /* 导入文件夹图片（File[]，过滤图片类型），存入 IndexedDB 并立即应用第一张 */
 export async function importWallpaperFolder(files) {
-  if (!files || !files.length) { toast('未选择图片', 'err'); return 0 }
+  if (!files || !files.length) { toast(t('ui.wallpaper.noSelection'), 'err'); return 0 }
   const saved = []
   for (let i = 0; i < files.length; i++) {
     const blob = await normalizeFolderImage(files[i])
     if (blob) { try { await saveFolderImage(blob, i) } catch (e) { continue } saved.push(i) }
   }
-  if (!saved.length) { toast('未能读取文件夹中的图片', 'err'); return 0 }
+  if (!saved.length) { toast(t('ui.wallpaper.folderUnreadable'), 'err'); return 0 }
   const oldCount = state.wallpaperFolderCount
   if (oldCount > saved.length) await clearFolderImages(saved.length, oldCount).catch(() => {})
   state.wallpaperFolderCount = saved.length

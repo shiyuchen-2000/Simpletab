@@ -1,34 +1,28 @@
 <script setup>
 import { ref, computed, watch, watchEffect, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { state, ui, setView } from '../store'
+import { t } from '../i18n'
 
 /* 引导步骤：target 为空时气泡居中；target 也可为函数（动态目标，如第 5 步表单开合时切换聚焦）；
    expect 在用户完成实际操作后自动前进（保留「下一步」兜底）；
    onEnter 进入步骤时执行（如关闭遗留的添加表单） */
 let step5Opened = false   // 第 5 步：记录表单是否已打开过，等关闭后才前进
 const STEPS = [
-  { view: 'home', target: '', title: '欢迎使用 SimpleTab 简页',
-    desc: '花一分钟了解**核心功能**，随时点击右上角**「跳过引导」**退出。' },
-  { view: 'home', target: '.search-bar', title: '直接搜索',
-    desc: '在这里**输入内容按回车**即可搜索；点击左侧胶囊或按 **Tab** 键**切换搜索引擎**。现在可以试着输入。' },
-  { view: 'home', target: '.dock', title: '拓展坞',
-    desc: '常用网站固定在**屏幕底部**，点击**一键直达**；右键磁贴选择**「添加到拓展坞」**即可固定。' },
-  { view: 'home', target: '#clockWrap', title: '进入快捷链接页',
-    desc: '**点击顶部时间区域**（或**右键空白处**）进入快捷链接页——现在就试试！',
+  { view: 'home', target: '', titleKey: 'tour.steps.welcome.title', descKey: 'tour.steps.welcome.desc' },
+  { view: 'home', target: '.search-bar', titleKey: 'tour.steps.search.title', descKey: 'tour.steps.search.desc' },
+  { view: 'home', target: '.dock', titleKey: 'tour.steps.dock.title', descKey: 'tour.steps.dock.desc' },
+  { view: 'home', target: '#clockWrap', titleKey: 'tour.steps.links.title', descKey: 'tour.steps.links.desc',
     rightClickEnterLinks: true,   // 仅此步骤允许引导期间右键空白进入链接页
     expect: () => state.view === 'links' },
-  { view: 'links', target: () => (ui.linkForm.visible ? '.overlay-form' : '.tile.add'), title: '添加链接',
-    desc: '点击这个**「+」磁贴**，填入**名称和网址**后点**「添加」**保存。',
+  { view: 'links', target: () => (ui.linkForm.visible ? '.overlay-form' : '.tile.add'), titleKey: 'tour.steps.add.title', descKey: 'tour.steps.add.desc',
     onEnter: () => { step5Opened = false },
     expect: () => {
       if (ui.linkForm.visible) step5Opened = true
       return step5Opened && !ui.linkForm.visible
     } },
-  { view: 'links', target: '.tile:not(.add):not(.folder-tile)', title: '管理链接',
-    desc: '**右键任意磁贴**打开操作菜单：**编辑、删除、移入文件夹**、添加到拓展坞。',
+  { view: 'links', target: '.tile:not(.add):not(.folder-tile)', titleKey: 'tour.steps.manage.title', descKey: 'tour.steps.manage.desc',
     onEnter: () => { ui.linkForm.visible = false } },
-  { view: 'home', target: '', title: '一切就绪！',
-    desc: '基础用法就是这些。打开右上角**设置**还能自定义主题、壁纸、图标样式和布局。祝使用愉快！' }
+  { view: 'home', target: '', titleKey: 'tour.steps.done.title', descKey: 'tour.steps.done.desc' }
 ]
 
 const stepIdx = ref(0)
@@ -49,8 +43,8 @@ function hlText(text) {
 /* 表单 / 菜单打开时（气泡让路期间）的页内操作提示：点空白处关闭 */
 const hintText = computed(() => {
   if (!ui.tourActive) return ''
-  if (ui.linkForm.visible) return '点空白处关闭窗口，继续引导'
-  if (ui.ctxMenu.visible) return '点空白处关闭菜单，继续引导'
+  if (ui.linkForm.visible) return t('tour.hint.form')
+  if (ui.ctxMenu.visible) return t('tour.hint.menu')
   return ''
 })
 
@@ -217,12 +211,12 @@ const holeStyle = computed(() => {
     <div ref="bubbleRef" class="tour-bubble" :class="{ dim: !ready || !!expanded || ui.linkForm.visible }" :style="bubbleStyle">
       <div class="tb-head">
         <span class="tb-step">{{ stepIdx + 1 }} / {{ STEPS.length }}</span>
-        <button class="tb-skip" @click="skipTour">跳过引导</button>
+        <button class="tb-skip" @click="skipTour">{{ t('tour.skip') }}</button>
       </div>
-      <div class="tb-title">{{ step.title }}</div>
-      <div class="tb-desc" v-html="hlText(step.desc)"></div>
+      <div class="tb-title">{{ t(step.titleKey) }}</div>
+      <div class="tb-desc" v-html="hlText(t(step.descKey))"></div>
       <div class="tb-actions">
-        <button class="btn btn-primary" @click="nextStep">{{ isLast ? '完成' : '下一步' }}</button>
+        <button class="btn btn-primary" @click="nextStep">{{ t(isLast ? 'tour.done' : 'tour.next') }}</button>
       </div>
     </div>
     <!-- 表单/菜单打开、气泡让路期间的页内操作提示 -->
