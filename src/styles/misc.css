@@ -13,15 +13,9 @@
 [data-search-swap="1"] .search-bar .engine-wrap{order:0;}
 [data-search-swap="1"] .search-bar input{order:1;}
 [data-search-swap="1"] .search-bar .s-ico{position:absolute;right:1.1rem;top:50%;transform:translateY(-50%);}
-/* 时钟右上（搜索框靠右）：hover 展开保留平滑动画，但动画期间毛玻璃降级为实色背景，避免采样抖动 */
-body.clock-pos-right .search-bar{transition:transform .45s var(--ease), width .5s var(--ease), background .4s var(--ease), box-shadow .3s;}
-body.clock-pos-right .search-bar::before{transition:none;}
-body.clock-pos-right .search-bar:hover::before,
-body.clock-pos-right .search-bar:focus-within::before{backdrop-filter:none;-webkit-backdrop-filter:none;}
-body.clock-pos-right .search-bar:hover,
-body.clock-pos-right .search-bar:focus-within{background:rgba(15,22,32,.9);}
-[data-theme="light"] body.clock-pos-right .search-bar:hover,
-[data-theme="light"] body.clock-pos-right .search-bar:focus-within{background:rgba(255,255,255,.96);}
+/* 时钟右上（搜索框靠右）：不再在 hover/聚焦时降级为实色背景。
+   原先关闭 backdrop-filter 是为了规避宽度过渡采样抖动，但 lens 已用旧镜头拉伸覆盖新尺寸，
+   保留液态玻璃材质后展开依然顺滑；此处只依赖 .search-bar 的基础过渡。 */
 
 /* 窄屏：搜索框回退 vw 宽度，防止固定像素溢出 */
 @media (max-width:700px){
