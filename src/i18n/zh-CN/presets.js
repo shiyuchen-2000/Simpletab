@@ -18,7 +18,6 @@ export default {
   'presets.tags.style.borderless': '无界',
   'presets.tags.tone.light': '浅色',
   'presets.tags.tone.dark': '深色',
-  'presets.tags.tone.system': '跟随系统',
   'presets.tags.motion.on': '有动效',
   'presets.tags.motion.off': '无动效',
 

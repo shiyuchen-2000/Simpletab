@@ -18,7 +18,6 @@ export default {
   'presets.tags.style.borderless': 'Borderless',
   'presets.tags.tone.light': 'Light',
   'presets.tags.tone.dark': 'Dark',
-  'presets.tags.tone.system': 'System',
   'presets.tags.motion.on': 'Motion',
   'presets.tags.motion.off': 'No motion',
 

@@ -7,16 +7,24 @@ import { watchEffect } from 'vue'
 import { state } from './state'
 import { save } from './persistence'
 
+/* 九宫格预设：x/y 为元素中心（百分比），覆盖上下左右与四角 */
 const LAYOUT_POS = {
-  top:    { x: 50, y: 15 },
-  mid:    { x: 50, y: 40 },
-  bottom: { x: 50, y: 92 },
-  left:   { x: 20, y: 20 },
-  right:  { x: 80, y: 20 }
+  'top-left':     { x: 24, y: 20 },
+  top:            { x: 50, y: 14 },
+  'top-right':    { x: 76, y: 20 },
+  left:           { x: 22, y: 50 },
+  mid:            { x: 50, y: 44 },
+  right:          { x: 78, y: 50 },
+  'bottom-left':  { x: 24, y: 82 },
+  bottom:         { x: 50, y: 88 },
+  'bottom-right': { x: 76, y: 82 }
 }
+/* 错开方向：顶部行向下排、底部行向上排、中间行（左/中/右）以预设点对称排 */
+const TOP_ROW = new Set(['top-left', 'top', 'top-right'])
+const BOTTOM_ROW = new Set(['bottom-left', 'bottom', 'bottom-right'])
 /* 解析各元素实际坐标（自定义优先，否则按位置预设），供布局编辑与 CSS 变量使用。
    同预设的多个元素自动垂直错开（时钟在上、拓展坞在下），保证任意主题下不重叠：
-   - 顶部预设：从上往下依次排布；中部预设：以预设点对称排布；底部预设：从下往上依次排布
+   - 顶部行：从上往下依次排布；中间行：以预设点对称排布；底部行：从下往上依次排布
    - 错开 15vh（约 162px）大于时钟高度（约 150px），避免无界等主题下时钟更宽/更高时重叠 */
 export function resolveLayout() {
   const ORDER = ['clock', 'search', 'dock']
@@ -43,12 +51,10 @@ export function resolveLayout() {
     idx[pos] = i + 1
     const n = count[pos] || 1
     let y
-    if (pos === 'bottom') y = p.y - (n - 1 - i) * STEP      // 底部：dock 贴底，依次向上
-    else if (pos === 'top' || pos === 'left' || pos === 'right') y = p.y + i * STEP
-    /* 顶部/左上/右上：上方空间小（y=9~20），clock 留在预设位、依次向下排，
-       避免对称错开把时钟顶出屏幕 */
-    else y = p.y + (i - (n - 1) / 2) * STEP                  // 中部：以预设点对称排布
-    return { x: p.x, y: Math.min(92, Math.max(5, y)), size: defSize, width }
+    if (BOTTOM_ROW.has(pos)) y = p.y - (n - 1 - i) * STEP   // 底部行：dock 贴底，依次向上
+    else if (TOP_ROW.has(pos)) y = p.y + i * STEP           // 顶部行：clock 贴顶，依次向下
+    else y = p.y + (i - (n - 1) / 2) * STEP                 // 中间行：以预设点对称排布
+    return { x: p.x, y: Math.min(90, Math.max(6, y)), size: defSize, width }
   }
   return { clock: resolve('clock', 100, 400), search: resolve('search', 100, 400), dock: resolve('dock', 100, 400) }
 }
@@ -75,9 +81,3 @@ export function resetPageLayout() {
   applyLayoutVars()
   save()
 }
-/* 时钟位置 body 类：驱动 CSS 定位差异（link 页显示时钟时同规则） */
-watchEffect(() => {
-  const pos = state.clockPos || 'top'
-  const b = document.body
-  ;['top', 'mid', 'bottom', 'left', 'right'].forEach(p => b.classList.toggle('clock-pos-' + p, p === pos))
-})

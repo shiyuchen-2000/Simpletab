@@ -8,3 +8,24 @@
 #homeSection,#linksSection{grid-area:1/1;}
 #homeSection{align-self:stretch;}
 #linksSection{align-self:start;}
+
+/* 亮暗主题圆形扩散：关闭 View Transition 默认的交叉淡入。
+   扩散半径用注册过的 --reveal-r 驱动 mask 径向渐变，半径外 64px 渐变到透明做羽化，
+   边缘柔和；焦点/半径由 store/themeTransition.js 写入并动画 */
+@property --reveal-r{
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+::view-transition-old(root),
+::view-transition-new(root){animation:none;mix-blend-mode:normal;}
+::view-transition-old(root){z-index:1;}
+::view-transition-new(root){
+  z-index:2;
+  -webkit-mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 50%),
+    #000 var(--reveal-r),
+    transparent calc(var(--reveal-r) + 64px));
+  mask-image: radial-gradient(circle at var(--reveal-x, 50%) var(--reveal-y, 50%),
+    #000 var(--reveal-r),
+    transparent calc(var(--reveal-r) + 64px));
+}

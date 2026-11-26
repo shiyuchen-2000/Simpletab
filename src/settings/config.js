@@ -31,7 +31,7 @@ export const GROUPS = [
   {
     labelKey: 'settings.groups.theme',
     rows: [
-      { id: 'theme', titleKey: 'settings.rows.theme.title', descKey: 'settings.rows.theme.desc', keywords: ['外观', '主题', '亮色', '黑暗', '跟随系统', 'theme', 'light', 'dark', 'system'] },
+      { id: 'theme', titleKey: 'settings.rows.theme.title', descKey: 'settings.rows.theme.desc', keywords: ['外观', '主题', '亮色', '黑暗', 'theme', 'light', 'dark'] },
       { id: 'style', titleKey: 'settings.rows.style.title', descKey: 'settings.rows.style.desc', keywords: ['风格', '毛玻璃', 'Fluent', '设计', '微软', 'style', 'glass', 'fluent', 'borderless'] },
       { id: 'accentColor', titleKey: 'settings.rows.accentColor.title', descKey: 'settings.rows.accentColor.desc', keywords: ['主题色', '强调色', '自定义颜色', '颜色', 'accent', 'color'] },
       { id: 'vignette', titleKey: 'settings.rows.vignette.title', descKey: 'settings.rows.vignette.desc', keywords: ['壁纸暗角', '暗角', '晕影', '压暗', 'vignette', 'wallpaper'] }
@@ -109,8 +109,19 @@ export const UNPINNABLE_ROWS = new Set(['layout', 'presets'])
 
 /* ---- 分段 / 下拉选项：label 存 i18n key，渲染时 t(label) ---- */
 export const hourOptions = [['12', 'settings.options.hour12'], ['24', 'settings.options.hour24']]
-export const posOptions = [['top', 'settings.options.pos.top'], ['mid', 'settings.options.pos.mid'], ['bottom', 'settings.options.pos.bottom'], ['left', 'settings.options.pos.left'], ['right', 'settings.options.pos.right']]
-export const themeOptions = [['light', 'settings.options.theme.light'], ['dark', 'settings.options.theme.dark'], ['system', 'settings.options.theme.system']]
+/* 九宫格顺序：左上 / 上 / 右上 / 左 / 中 / 右 / 左下 / 下 / 右下（PosGrid 按 3×3 渲染） */
+export const posOptions = [
+  ['top-left', 'settings.options.pos.topLeft'],
+  ['top', 'settings.options.pos.top'],
+  ['top-right', 'settings.options.pos.topRight'],
+  ['left', 'settings.options.pos.left'],
+  ['mid', 'settings.options.pos.mid'],
+  ['right', 'settings.options.pos.right'],
+  ['bottom-left', 'settings.options.pos.bottomLeft'],
+  ['bottom', 'settings.options.pos.bottom'],
+  ['bottom-right', 'settings.options.pos.bottomRight']
+]
+export const themeOptions = [['light', 'settings.options.theme.light'], ['dark', 'settings.options.theme.dark']]
 export const styleOptions = [['glass', 'settings.options.style.glass'], ['fluent', 'settings.options.style.fluent'], ['borderless', 'settings.options.style.borderless']]
 export const dateOptions = [
   ['cn-long', 'settings.options.date.cnLong'],

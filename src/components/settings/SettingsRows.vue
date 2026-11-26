@@ -3,10 +3,10 @@
    layout 行通过事件上报父级（需父级弹窗实例执行关闭/进入编辑器）。
    state 全局响应式，行组件直接读写 store */
 import { computed } from 'vue'
-import { state, save, toast, resolvedTheme, autoFitClockColors } from '../../store'
+import { state, save, toast, resolvedTheme, autoFitClockColors, setThemeWithReveal } from '../../store'
 import { t } from '../../i18n'
 import {
-  hourOptions, posOptions, themeOptions, styleOptions, dateOptions, dockCountOptions,
+  hourOptions, themeOptions, styleOptions, dateOptions, dockCountOptions,
   shapeOptions, tileTextOptions, searchAnimOptions, tileEnterOptions, folderAnimOptions,
   densityOptions, openInOptions, toggleField, FIXED_ROWS, UNPINNABLE_ROWS
 } from '../../settings/config'
@@ -15,6 +15,7 @@ import FontRow from './FontRow.vue'
 import NumberField from './NumberField.vue'
 import LangRow from './LangRow.vue'
 import AccentRow from './AccentRow.vue'
+import PosGrid from './PosGrid.vue'
 
 const props = defineProps({ rows: { type: Array, required: true } })
 defineEmits(['layout-edit', 'layout-reset', 'open-preset-panel', 'preset-anchor'])
@@ -86,7 +87,7 @@ function clearCustomPos(kind) {
 function setClockPos(v) { state.clockPos = v; clearCustomPos('clock'); save() }
 function setSearchPos(v) { state.searchPos = v; clearCustomPos('search'); save() }
 function setDockPos(v) { state.dockPos = v; clearCustomPos('dock'); save() }
-function setTheme(v) { state.theme = v; save() }
+function setTheme(v, e) { setThemeWithReveal(v, e) }
 function setStyle(v) { state.style = v; save() }
 function setDateFormat(v) { state.dateFormat = v; save() }
 function setDockCount(v) { state.dockCount = parseInt(v, 10); save() }
@@ -120,23 +121,17 @@ function toggle(field) {
       </div>
     </div>
     <!-- 时钟：位置 -->
-    <div v-else-if="r.id === 'pos'" class="set-row">
-      <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
-      <div class="seg">
-        <button v-for="[v, label] in posOptions" :key="v" :class="{ on: state.clockPos === v }" @click="setClockPos(v)">{{ t(label) }}</button>
-      </div>
+    <div v-else-if="r.id === 'pos'" class="set-row pos-row">
+      <div class="pos-head"><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
+      <PosGrid :model-value="state.clockPos" @update:model-value="setClockPos" />
     </div>
-    <div v-else-if="r.id === 'searchPos'" class="set-row">
-      <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
-      <div class="seg">
-        <button v-for="[v, label] in posOptions" :key="v" :class="{ on: state.searchPos === v }" @click="setSearchPos(v)">{{ t(label) }}</button>
-      </div>
+    <div v-else-if="r.id === 'searchPos'" class="set-row pos-row">
+      <div class="pos-head"><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
+      <PosGrid :model-value="state.searchPos" @update:model-value="setSearchPos" />
     </div>
-    <div v-else-if="r.id === 'dockPos'" class="set-row">
-      <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
-      <div class="seg">
-        <button v-for="[v, label] in posOptions" :key="v" :class="{ on: state.dockPos === v }" @click="setDockPos(v)">{{ t(label) }}</button>
-      </div>
+    <div v-else-if="r.id === 'dockPos'" class="set-row pos-row">
+      <div class="pos-head"><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
+      <PosGrid :model-value="state.dockPos" @update:model-value="setDockPos" />
     </div>
     <!-- 自定义页面布局：进入全屏拖拽调整（动作在父级执行） -->
     <div v-else-if="r.id === 'layout'" class="set-row">
@@ -218,7 +213,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'theme'" class="set-row">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="seg">
-        <button v-for="[v, label] in themeOptions" :key="v" :class="{ on: state.theme === v }" @click="setTheme(v)">{{ t(label) }}</button>
+        <button v-for="[v, label] in themeOptions" :key="v" :class="{ on: state.theme === v }" @click="setTheme(v, $event)">{{ t(label) }}</button>
       </div>
     </div>
     <!-- 风格 -->
@@ -329,6 +324,9 @@ function toggle(field) {
 </template>
 
 <style scoped>
+/* 位置预设行：标题在上、九宫格在下，充分利用宽向空间 */
+.set-row.pos-row{flex-direction:column;align-items:flex-start;gap:.6rem;}
+.pos-head{display:flex;flex-direction:column;gap:2px;width:100%;}
 .opacity-row{display:flex;align-items:center;gap:.5rem;}
 .opacity-row input[type="range"]{width:110px;accent-color:var(--accent);}
 .btn-mini.on{background:var(--accent);color:var(--accent-on);font-weight:600;}

@@ -12,7 +12,7 @@ export const PRESETS = [
   {
     id: 'minimal', nameKey: 'presets.items.minimal.name', descKey: 'presets.items.minimal.desc',
     settings: {
-      theme: 'system', style: 'borderless', accentColor: null,
+      theme: 'dark', style: 'borderless', accentColor: null,
       glassStrength: null, glassShine: false, cardRadius: 10,
       tileDensity: 'compact', searchWidth: 400, searchRadius: 14, searchOpacity: 0.9, dockOpacity: 0.9,
       iconShape: 'rounded', iconSize: 44, iconGlow: 0, tileHoverLift: 0, dockHoverLift: 0, tileText: 'always',
@@ -67,7 +67,7 @@ export const PRESETS = [
   {
     id: 'borderless', nameKey: 'presets.items.borderless.name', descKey: 'presets.items.borderless.desc',
     settings: {
-      theme: 'system', style: 'borderless', accentColor: null,
+      theme: 'light', style: 'borderless', accentColor: null,
       glassStrength: null, glassShine: false, cardRadius: 14,
       tileDensity: 'comfort', searchWidth: 400, searchRadius: 22, searchOpacity: 0.8, dockOpacity: 0.8,
       iconShape: 'squircle', iconSize: null, iconGlow: 30, tileHoverLift: 4, dockHoverLift: 4, tileText: 'always',
@@ -79,12 +79,12 @@ export const PRESETS = [
 
 /* 卡片标签：风格 / 明暗 / 动效，返回 i18n key，由调用方 t() 取文案 */
 const STYLE_TAG = { glass: 'presets.tags.style.glass', fluent: 'presets.tags.style.fluent', borderless: 'presets.tags.style.borderless' }
-const TONE_TAG = { light: 'presets.tags.tone.light', dark: 'presets.tags.tone.dark', system: 'presets.tags.tone.system' }
+const TONE_TAG = { light: 'presets.tags.tone.light', dark: 'presets.tags.tone.dark' }
 export function presetTags(p) {
   const s = (p && p.settings) || {}
   return [
     STYLE_TAG[s.style] || STYLE_TAG.glass,
-    TONE_TAG[s.theme] || TONE_TAG.system,
+    TONE_TAG[s.theme] || TONE_TAG.dark,
     s.motionOff ? 'presets.tags.motion.off' : 'presets.tags.motion.on'
   ]
 }

@@ -147,7 +147,10 @@ export async function pushToCloud() {
 /* 将已读取的数据合并进响应式 state（缺失字段回落到当前默认） */
 export function applySaved(saved) {
   Object.assign(state, {
-    theme: saved.theme ?? state.theme,
+    /* 旧版本的「跟随系统」（system）已移除：迁移为加载时的实际亮/暗 */
+    theme: saved.theme === 'system'
+      ? (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : (saved.theme ?? state.theme),
     style: saved.style ?? state.style,
     hour12: saved.hour12 ?? state.hour12,
     showSeconds: saved.showSeconds ?? state.showSeconds,

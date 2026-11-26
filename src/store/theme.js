@@ -3,23 +3,20 @@
 // 依赖：state（state.js）
 // 副作用（模块加载即注册）：系统深浅色监听 + 多个 watchEffect 写 dataset/CSS 变量
 // ============================================================
-import { ref, computed, watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { state, ui } from './state'
 import { setBootTheme } from './bootCache'
 
 /* ---------- 主题 / 位置预设：应用到 body/html（驱动全局 CSS 类） ---------- */
-const darkMq = window.matchMedia('(prefers-color-scheme: dark)')
-/* 跟随系统：OS 深浅色切换需实时响应（响应式值驱动下方 watchEffect 重跑） */
-const systemDark = ref(darkMq.matches)
-const onSystemDarkChange = e => { systemDark.value = e.matches }
-if (darkMq.addEventListener) darkMq.addEventListener('change', onSystemDarkChange)
-else if (darkMq.addListener) darkMq.addListener(onSystemDarkChange)
-/* 解析后的最终主题（CSS 与组件复用，纯响应式来源） */
-export const resolvedTheme = computed(() => state.theme === 'system' ? (systemDark.value ? 'dark' : 'light') : state.theme)
+/* 只有亮 / 暗两种主题；resolvedTheme 作为 CSS 与组件的统一来源。
+   兼容旧数据：system 等非法值会规范化为暗色，避免设置项没有选中态 */
+export const resolvedTheme = computed(() => state.theme === 'light' ? 'light' : 'dark')
 watchEffect(() => {
-  document.documentElement.dataset.theme = resolvedTheme.value
+  const theme = resolvedTheme.value
+  if (state.theme !== theme) state.theme = theme
+  document.documentElement.dataset.theme = theme
   /* 同步写入首帧缓存：下次刷新时 boot.js 在挂载前就能套用正确主题 */
-  setBootTheme(resolvedTheme.value)
+  setBootTheme(theme)
 })
 /* 风格维度：glass（毛玻璃，默认）/ fluent（Fluent 2）/ borderless（无界），驱动 CSS [data-style] 覆盖块 */
 watchEffect(() => {

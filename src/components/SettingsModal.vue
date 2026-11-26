@@ -7,6 +7,7 @@ import { useGearModal } from '../store/useGearModal'
 import { GROUPS, ROWS_BY_ID, UNPINNABLE_ROWS, keywordMatch } from '../settings/config'
 import { t } from '../i18n'
 import SettingsRows from './settings/SettingsRows.vue'
+import PosGroup from './settings/PosGroup.vue'
 import PresetPanel from './settings/PresetPanel.vue'
 
 const smScrollRef = ref(null)
@@ -16,6 +17,14 @@ const visibleRows = computed(() => {
   if (q) return GROUPS.map(g => ({ labelKey: g.labelKey, rows: g.rows.filter(r => keywordMatch(r, q)) })).filter(g => g.rows.length > 0)
   return GROUPS.filter(g => g.rows.length > 0)
 })
+/* 页面布局的三个位置行：完整出现时并排成三列（标题在上、点阵在下）；
+   搜索过滤只剩部分行时回退到 SettingsRows 的单行渲染 */
+const POS_ROW_IDS = new Set(['pos', 'searchPos', 'dockPos'])
+const isPosRow = r => POS_ROW_IDS.has(r.id)
+const posRowsOf = g => g.rows.filter(isPosRow)
+const otherRowsOf = g => g.rows.filter(r => !isPosRow(r))
+const mergePos = g => g.labelKey === 'settings.groups.layout' && posRowsOf(g).length === 3
+
 /* 常用设置：按收藏顺序取回行配置，星标在行内切换 */
 const pinnedRows = computed(() => (state.pinnedSettings || [])
   .filter(id => !UNPINNABLE_ROWS.has(id))
@@ -155,7 +164,11 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('settings')
       <TransitionGroup name="pg" tag="div">
         <div v-for="g in visibleRows" :key="g.labelKey" class="set-group" :data-group="g.labelKey" :class="{ 'set-group-first': g === visibleRows[0] }">
           <div class="set-label">{{ t(g.labelKey) }}</div>
-          <SettingsRows :rows="g.rows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
+          <template v-if="mergePos(g)">
+            <PosGroup :rows="posRowsOf(g)" />
+            <SettingsRows v-if="otherRowsOf(g).length" :rows="otherRowsOf(g)" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
+          </template>
+          <SettingsRows v-else :rows="g.rows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
         </div>
       </TransitionGroup>
 

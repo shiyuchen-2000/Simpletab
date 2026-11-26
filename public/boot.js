@@ -9,11 +9,6 @@
   if (!data || typeof data !== 'object') return
 
   var theme = data.theme
-  if (theme === 'system') {
-    try {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-    } catch (e) { theme = 'dark' }
-  }
   if (theme === 'dark' || theme === 'light') root.setAttribute('data-theme', theme)
 
   var thumb = data.thumb

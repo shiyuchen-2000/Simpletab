@@ -89,9 +89,7 @@ body.links-leaving #linksSection .tile:nth-child(12){animation-delay:.275s;}
   transition:margin-top .5s var(--ease),max-height .5s var(--ease),opacity .07s ease;
   scrollbar-width:thin;scrollbar-color:var(--glass-border) transparent;
 }
-body.clock-pos-mid .link-area{margin-top:57vh;max-height:calc(100vh - 60vh);}
-body.clock-pos-bottom .link-area{margin-top:8vh;max-height:calc(100vh - 18vh);}
-body.clock-pos-left .link-area,body.clock-pos-right .link-area{margin-top:34vh;}
+/* 链接页不再跟随时钟位置：时钟在链接页隐藏，磁贴按各风格自己的居中规则排布 */
 .link-area::-webkit-scrollbar{width:8px;}
 .link-area::-webkit-scrollbar-thumb{background:var(--glass-border);border-radius:8px;}
 
@@ -240,7 +238,7 @@ body:has(.folder-backdrop.show) .link-area{
 /* ============ 链接页垂直居中（毛玻璃默认风格） ============ */
 /* 两页显式占同一网格单元并占满视口，磁贴群在页面垂直居中。
    否则 #linksSection 只占网格第二行，且 .link-area 从 30vh/57vh 起排，
-   页面元素设「中部」时整块磁贴会偏低。选择器带 body 压过 body.clock-pos-* 的定位规则 */
+   页面元素设「居中」时整块磁贴会偏低。选择器带 body 压过 .link-area 的基础定位规则 */
 html[data-style="glass"] #homeSection,
 html[data-style="glass"] #linksSection{grid-area:1/1;}
 html[data-style="glass"] #linksSection{justify-content:center;}

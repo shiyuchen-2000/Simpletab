@@ -12,6 +12,17 @@ const TAG_MAP = {
 }
 const ALL_CHANGES = [
   {
+    ver: 'v1.7.8', date: '2026-11-26',
+    items: [
+      { t: '新增多语言支持，目前支持中、英双语', tag: 'new' },
+      { t: '新增亮色暗色切换动效动画，更丝滑', tag: 'new' },
+      { t: '优化了设置页面易用性', tag: 'opt' },
+      { t: '外观预设设置的逻辑', tag: 'opt' },
+      { t: '布局预设操作逻辑和UI', tag: 'opt' },
+      { t: '修复了已知bug问题', tag: 'fix' }
+    ]
+  },
+  {
     ver: 'v1.7.7', date: '2026-11-18',
     items: [
       { t: '优化了文件夹的显示效果', tag: 'opt' },
@@ -135,7 +146,7 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('about')
         <div class="am-info">
           <div class="am-name">{{ t('ui.about.name') }}</div>
           <div class="am-meta">
-            <span class="am-chip">v1.7.7</span>
+            <span class="am-chip">v1.7.8</span>
             <span>{{ t('ui.about.author') }}</span>
           </div>
         </div>

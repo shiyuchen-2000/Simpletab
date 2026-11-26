@@ -120,7 +120,7 @@
 html[data-style="fluent"] #homeSection,
 html[data-style="fluent"] #linksSection{grid-area:1/1;}
 html[data-style="fluent"] #linksSection{justify-content:center;}
-/* 选择器带 body 以压过 body.clock-pos-* .link-area 的定位规则 */
+/* 选择器带 body 以压过 .link-area 的基础定位规则 */
 html[data-style="fluent"] body .link-area{
   margin:0 auto;
   min-height:calc(100vh - 120px);
