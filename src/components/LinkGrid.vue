@@ -105,7 +105,12 @@ function onFolderDragover(e, fid) {
     dragInFid.value = fid
   }
 }
-function onFolderDragleave() { dragInFid.value = null }
+function onFolderDragleave(e, f) {
+  if (dragInFid.value !== f.id) return
+  /* 与链接磁贴一致：子元素间移动不算离开，避免徽标反复闪现 */
+  if (e.currentTarget.contains(e.relatedTarget)) return
+  dragInFid.value = null
+}
 /* ---------- 图标重叠创建文件夹：链接拖到另一链接上，预览 → 松手合并 ---------- */
 function onLinkDragover(e, l) {
   if (!e.dataTransfer.types.includes('text/link') || draggingId.value === l.id) return
@@ -360,11 +365,11 @@ function onAreaDrop(e) {
          :class="{ 'drag-in': dragInFid === f.id, dragging: draggingId === 'f:' + f.id }"
          @click="openFolder(f.id)"
          @dragstart="onFolderDragstart($event, f.id)" @dragend="onDragend"
-         @dragover="onFolderDragover($event, f.id)" @dragleave="onFolderDragleave"
+         @dragover="onFolderDragover($event, f.id)" @dragleave="onFolderDragleave($event, f)"
          @drop.stop="onFolderDrop($event, f.id)">
       <div class="f-grid">
         <template v-if="folderMinis(f.id).length">
-          <div v-for="(m, i) in folderMinis(f.id)" :key="i" class="mini" :style="miniStyle(m)">
+          <div v-for="m in folderMinis(f.id)" :key="m.id" class="mini" :style="miniStyle(m)">
             <LetterIco v-if="!miniStyle(m).backgroundImage" :letter="letterOf(m.title)" />
           </div>
         </template>

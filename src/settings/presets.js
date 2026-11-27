@@ -4,7 +4,7 @@
 // 预设按「材质 × 明暗」矩阵组织，只覆盖外观字段，不动布局/链接/时钟偏好
 // 名称/描述存 i18n key；用户自定义预设的名称是用户数据，不翻译
 // ============================================================
-import { state, save, toast } from '../store'
+import { state, save, toast, PRESET_FIELDS } from '../store'
 import { t } from '../i18n'
 
 /* 外观预设：一键应用整套外观（不涉及链接/文件夹/布局），应用后仍可展开逐项细调 */
@@ -100,7 +100,12 @@ export function isPresetActive(p) {
 }
 
 export function applyPreset(p, index) {
-  Object.assign(state, p.settings)
+  /* 只应用预设白名单字段：防止损坏/导入的预设借 Object.assign 覆盖 links、engines 等任意 state */
+  if (p && p.settings && typeof p.settings === 'object') {
+    for (const k of PRESET_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(p.settings, k)) state[k] = p.settings[k]
+    }
+  }
   save()
   toast(t('presets.applied', { name: presetName(p, index) }))
 }

@@ -87,7 +87,11 @@ function reposition() {
   rect.value = { top: r.top - pad, left: r.left - pad, width: r.width + pad * 2, height: r.height + pad * 2 }
 }
 
+/* 测量代际：连续点“下一步”/中途跳过时，旧 measure 的各段 await 结束后直接退出，
+   不会覆盖新步骤的 rect，也不会留下重复的 ResizeObserver */
+let measureToken = 0
 async function measure() {
+  const token = ++measureToken
   ready.value = false
   if (ro) { ro.disconnect(); ro = null }
   const s = step.value
@@ -97,8 +101,10 @@ async function measure() {
   await waitViewAnim()      // 等视图入场动画播完，位置才稳定
   await waitTileDropAnim()  // 再等磁贴落位动画播完，避免落位中间态测量导致挖洞偏移
   await new Promise(r => setTimeout(r, 60))
+  if (token !== measureToken || !ui.tourActive) return
   reposition()
   await nextTick()
+  if (token !== measureToken || !ui.tourActive) return
   if (bubbleRef.value) bubbleH.value = bubbleRef.value.offsetHeight
   ready.value = true
   const el = resolveTargetEl()
@@ -113,11 +119,12 @@ async function measure() {
 function refreshDynamic() {
   if (typeof step.value.target !== 'function') return
   if (ro) { ro.disconnect(); ro = null }
+  const token = measureToken
   const form = document.querySelector('.overlay-form')
   const anims = form ? form.getAnimations() : []
   const done = anims.length ? Promise.all(anims.map(a => a.finished.catch(() => {}))) : Promise.resolve()
   done.then(() => {
-    if (!ui.tourActive) return
+    if (!ui.tourActive || token !== measureToken) return
     reposition()
     const el = resolveTargetEl()
     if (el && 'ResizeObserver' in window) {
@@ -144,6 +151,7 @@ watch(() => [ui.ctxMenu.visible, ui.ctxMenu.x, ui.ctxMenu.y], async ([v]) => {
   if (!ui.tourActive || !v) { expanded.value = null; reposition(); return }
   await nextTick()
   await new Promise(r => setTimeout(r, 220))   // 等菜单 pop 动画稳定后测量
+  if (!ui.tourActive || !ui.ctxMenu.visible) return
   const menu = document.querySelector('.context-menu')
   if (!menu || !rect.value) { expanded.value = null; return }
   const mr = menu.getBoundingClientRect()
@@ -178,6 +186,8 @@ function onResize() { clearTimeout(resizeTimer); resizeTimer = setTimeout(measur
 onMounted(() => window.addEventListener('resize', onResize))
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
+  clearTimeout(resizeTimer)
+  measureToken++   // 作废可能在途的异步测量
   if (ro) ro.disconnect()
 })
 

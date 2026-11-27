@@ -64,6 +64,4 @@ watchEffect(() => {
 watchEffect(() => {
   document.documentElement.style.setProperty('--search-alpha', String(state.searchOpacity))
   document.documentElement.style.setProperty('--dock-alpha', String(state.dockOpacity))
-  /* 拓展坞悬浮总幅度：容器浮起按比例分摊（见 .dock:hover），图标浮起取剩余部分；关闭动效时归零 */
-  document.documentElement.style.setProperty('--dock-hover-lift', state.motionOff ? '0px' : (state.dockHoverLift || 0) + 'px')
 })

@@ -61,24 +61,29 @@ function scrollToGroup(label) {
   clearTimeout(navJumpTimer)
   navJumpTimer = setTimeout(() => { navJumping = false }, 600)
 }
+let navFrame = 0
 function onScrollNav() {
-  if (navJumping) return
-  const sc = smScrollRef.value
-  if (!sc) return
-  const groups = Array.from(sc.querySelectorAll('.set-group[data-group]'))
-  if (!groups.length) return
-  /* 滚动到底：高亮最后一个分组 */
-  if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) {
-    activeGroup.value = groups[groups.length - 1].dataset.group
-    return
-  }
-  /* 常规：高亮可视区顶部所在的分组 */
-  const scTop = sc.getBoundingClientRect().top
-  let current = groups[0].dataset.group
-  for (const g of groups) {
-    if (g.getBoundingClientRect().top <= scTop + 8) current = g.dataset.group
-  }
-  activeGroup.value = current
+  if (navJumping || navFrame) return
+  /* 滚动事件每帧只测量一次，避免高频 scroll 反复强制同步布局 */
+  navFrame = requestAnimationFrame(() => {
+    navFrame = 0
+    const sc = smScrollRef.value
+    if (!sc) return
+    const groups = Array.from(sc.querySelectorAll('.set-group[data-group]'))
+    if (!groups.length) return
+    /* 滚动到底：高亮最后一个分组 */
+    if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) {
+      activeGroup.value = groups[groups.length - 1].dataset.group
+      return
+    }
+    /* 常规：高亮可视区顶部所在的分组 */
+    const scTop = sc.getBoundingClientRect().top
+    let current = groups[0].dataset.group
+    for (const g of groups) {
+      if (g.getBoundingClientRect().top <= scTop + 8) current = g.dataset.group
+    }
+    activeGroup.value = current
+  })
 }
 
 /* 需要关闭弹窗的动作（closeModal 依赖本组件弹窗实例） */
@@ -97,7 +102,12 @@ function openPreview() {
 }
 
 function isDefault() {
-  return Object.keys(DEFAULT_SETTINGS).every(k => state[k] === DEFAULT_SETTINGS[k])
+  return Object.keys(DEFAULT_SETTINGS).every(k => {
+    const a = state[k], b = DEFAULT_SETTINGS[k]
+    /* 默认值里的空数组与 state 深拷贝出的数组引用永远不等，需按值比较 */
+    if (Array.isArray(b)) return Array.isArray(a) && a.length === b.length && a.every((v, i) => v === b[i])
+    return a === b
+  })
 }
 function onReset() {
   if (!isDefault()) {

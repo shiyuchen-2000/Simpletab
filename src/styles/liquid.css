@@ -220,6 +220,22 @@ html[data-style="glass"] body.links-open .links-glass {
   transition: opacity .7s var(--ease);
 }
 
+/* 亮色链接页：玻璃层只做折射与反光，不再叠加亮度补偿。
+   原 1.06 亮度 + 白色高光叠在浅色壁纸上，会让整页比首页明显发白 */
+html[data-style="glass"][data-theme="light"] .links-glass {
+  --liquid-bri: 0.97;
+  --liquid-sat: 1.45;
+  background:
+    radial-gradient(120% 90% at 18% -5%, rgba(255, 255, 255, .12), transparent 45%),
+    radial-gradient(70% 50% at 88% 0%, rgba(255, 255, 255, .06), transparent 40%),
+    radial-gradient(45% 32% at 72% 88%, rgba(255, 255, 255, .03), transparent 60%),
+    rgba(255, 255, 255, .02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .26),
+    inset 0 0 0 1px rgba(255, 255, 255, .09),
+    inset 0 48px 90px -48px rgba(255, 255, 255, .10);
+}
+
 /* 文件夹动画期间：整页折射保持不变（避免"关-开"视觉抽搐）。
    注意：不要在这里关闭 .folder-panel 的 backdrop-filter——动画结束瞬间再恢复大滤镜
    会重新创建合成层，表现为打开后"卡在中间态一下"（实测第 3~5 次明显）。 */

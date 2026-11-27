@@ -83,27 +83,55 @@ function startDrag(kind, e) {
   const rect = handleEl.getBoundingClientRect()
   /* offX/offY 相对元素中心：虚线框是「中心 + translate(-50%)」定位，
      若按左缘算偏移，拖动瞬间会跳半个元素宽高（时钟框大跳得明显），故按中心算 */
-  drag = { kind, offX: e.clientX - (rect.left + rect.width / 2), offY: e.clientY - (rect.top + rect.height / 2), ox: edit.value[kind].x, oy: edit.value[kind].y }
+  drag = {
+    kind,
+    offX: e.clientX - (rect.left + rect.width / 2),
+    offY: e.clientY - (rect.top + rect.height / 2),
+    ox: edit.value[kind].x,
+    oy: edit.value[kind].y,
+    /* 起点已重叠（导入/旧配置）：允许拖出重叠区，不能永远回弹导致无法分开 */
+    overlapStart: hasOverlap(kind)
+  }
   window.addEventListener('mousemove', onMove)
   window.addEventListener('mouseup', onUp)
 }
+let moveFrame = 0
+let lastMoveEvent = null
 function onMove(e) {
   if (!drag || !edit.value) return
-  const k = drag.kind
-  const px = e.clientX - drag.offX, py = e.clientY - drag.offY
-  const [w, h] = elSize(k)
-  /* 元素中心受自身尺寸约束：保证整体不超出窗口边界（贴边停住，不越界） */
-  const x = clamp(px, w / 2, innerWidth - w / 2)
-  const y = clamp(py, h / 2, innerHeight - h / 2)
-  edit.value[k].x = Math.round(x / innerWidth * 1000) / 10
-  edit.value[k].y = Math.round(y / innerHeight * 1000) / 10
-  if (hasOverlap(k)) { edit.value[k].x = drag.ox; edit.value[k].y = drag.oy }   // 重叠：拒绝回弹
-  else { drag.ox = edit.value[k].x; drag.oy = edit.value[k].y }
-  writeVars()
-  /* 虚线框位置直接改 DOM：与真实元素（CSS 变量同步生效）零延迟，拖拽跟手 */
-  if (handleEl) { handleEl.style.left = edit.value[k].x + '%'; handleEl.style.top = edit.value[k].y + '%' }
+  lastMoveEvent = e
+  if (moveFrame) return
+  /* 每帧只处理一次，避免高频 mousemove 连续写 8 个 CSS 变量 */
+  moveFrame = requestAnimationFrame(() => {
+    moveFrame = 0
+    if (!drag || !edit.value || !lastMoveEvent) return
+    const ev = lastMoveEvent
+    const k = drag.kind
+    const px = ev.clientX - drag.offX, py = ev.clientY - drag.offY
+    const [w, h] = elSize(k)
+    /* 元素中心受自身尺寸约束：保证整体不超出窗口边界（贴边停住，不越界） */
+    const x = clamp(px, w / 2, innerWidth - w / 2)
+    const y = clamp(py, h / 2, innerHeight - h / 2)
+    edit.value[k].x = Math.round(x / innerWidth * 1000) / 10
+    edit.value[k].y = Math.round(y / innerHeight * 1000) / 10
+    const overlapping = hasOverlap(k)
+    if (overlapping && !drag.overlapStart) {
+      edit.value[k].x = drag.ox; edit.value[k].y = drag.oy   // 重叠：拒绝回弹
+    } else {
+      drag.ox = edit.value[k].x; drag.oy = edit.value[k].y
+      if (!overlapping) drag.overlapStart = false   // 已经拖出重叠区，之后按正常规则回弹
+    }
+    writeVars()
+    /* 虚线框位置直接改 DOM：与真实元素（CSS 变量同步生效）零延迟，拖拽跟手 */
+    if (handleEl) { handleEl.style.left = edit.value[k].x + '%'; handleEl.style.top = edit.value[k].y + '%' }
+  })
 }
-function onUp() { drag = null; handleEl = null; window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp) }
+function onUp() {
+  if (moveFrame) { cancelAnimationFrame(moveFrame); moveFrame = 0 }
+  lastMoveEvent = null
+  drag = null; handleEl = null
+  window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp)
+}
 
 /* 工具栏：可拖动（空白处按住拖动，按钮 / 滑杆不触发），避免固定在底部挡住元素 */
 function onBarDown(e) {

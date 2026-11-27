@@ -12,18 +12,21 @@ export function useGearModal(name) {
   const modalOrigin = ref('50% 50%')
   const closing = ref(false)
 
+  let closeTimer = null
   function closeModal() {
     if (closing.value) return
     closing.value = true
     // 等缩回齿轮的退出动画播完再真正关闭（时长与 CSS modalOut 一致）
-    setTimeout(() => {
+    clearTimeout(closeTimer)
+    closeTimer = setTimeout(() => {
       ui.modal = null
       closing.value = false
-    }, 260)
+    }, 220)
   }
 
   watch(() => ui.modal, async (v) => {
     if (v !== name) return
+    clearTimeout(closeTimer)   // 取消上一次关闭的收尾，避免把刚重新打开的弹窗关掉
     closing.value = false
     const gear = document.getElementById('gearBtn')
     if (!gear) { modalOrigin.value = '50% 50%'; return }

@@ -8,7 +8,6 @@
   background:var(--dock-bg);border:1px solid var(--glass-border);
   backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
   box-shadow:0 14px 40px rgba(0,0,0,.3);
-  will-change:transform;
   transition:transform .28s var(--ease);
   /* 用淡入动画：避免 transform 动画覆盖 translateX(-50%) 导致不居中 */
   animation:fadeOnly .5s ease both;

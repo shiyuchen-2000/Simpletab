@@ -21,6 +21,17 @@
 @media (max-width:700px){
   .search-bar{width:min(var(--search-w,400px),78vw);}
   .search-bar:hover:not(.no-expand),.search-bar:focus-within:not(.no-expand),.search-bar.has-text:not(.no-expand){width:min(calc(var(--search-w,400px) + 220px),92vw);}
+  /* 窄屏展开增量不再是 220px：平移量按实际增量计算，避免写死 110px 导致搜索框横跳 */
+  .search-wrap:has(.search-bar[data-expand="r"]:hover:not(.no-expand)),
+  .search-wrap:has(.search-bar[data-expand="r"]:focus-within:not(.no-expand)),
+  .search-wrap:has(.search-bar[data-expand="r"].has-text:not(.no-expand)){
+    transform:translate(-50%,-50%) translateX(calc((min(calc(var(--search-w,400px) + 220px), 92vw) - min(var(--search-w,400px), 78vw)) / 2));
+  }
+  .search-wrap:has(.search-bar[data-expand="l"]:hover:not(.no-expand)),
+  .search-wrap:has(.search-bar[data-expand="l"]:focus-within:not(.no-expand)),
+  .search-wrap:has(.search-bar[data-expand="l"].has-text:not(.no-expand)){
+    transform:translate(-50%,-50%) translateX(calc((min(var(--search-w,400px), 78vw) - min(calc(var(--search-w,400px) + 220px), 92vw)) / 2));
+  }
 }
 
 /* 页面布局编辑：关闭位置/宽度过渡，真实元素与虚线框同步跟手

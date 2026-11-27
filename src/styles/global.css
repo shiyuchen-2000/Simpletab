@@ -20,6 +20,13 @@ html[data-motion="off"] *::after{
 /* 链接页：去掉整页壁纸模糊与缩放（GPU 开销最大的两处），隐藏液态玻璃层，只保留暗化 */
 html[data-motion="off"] body.links-open .bg{filter:none!important;transform:none!important;}
 html[data-motion="off"] .links-glass{display:none!important;}
+/* 文件夹遮罩：关闭依赖 .closing 上的 fadeOut 动画。低配 / 系统减少动效下动画被禁用，
+   但 .closing 的 display:flex 仍在，遮罩会僵留到 closing 计时结束，表现为"点关闭没反应"。
+   这里直接隐藏，让关闭立即生效 */
+html[data-motion="off"] .folder-backdrop.closing{display:none;}
+@media (prefers-reduced-motion:reduce){
+  .folder-backdrop.closing{display:none;}
+}
 /* 搜索框 hover 展开位移 / 设置弹窗悬停倾斜：避免失去过渡后瞬间跳位 */
 html[data-motion="off"] .search-wrap{transform:translate(-50%,-50%)!important;}
 html[data-motion="off"] .modal:has(.m-close:hover){transform:none!important;}

@@ -167,8 +167,14 @@ export async function loadFaviconCache() {
     cache.value = {}
     map = null
     try {
-      if (isExtension) await chrome.storage.local.set({ [CACHE_VER_KEY]: CACHE_VERSION })
-      else localStorage.setItem(CACHE_VER_KEY, CACHE_VERSION)
+      /* 只写版本号而不清旧数据的话，旧缓存会在下次启动以“版本正确”的身份复活 */
+      if (isExtension) {
+        await chrome.storage.local.remove(CACHE_KEY)
+        await chrome.storage.local.set({ [CACHE_VER_KEY]: CACHE_VERSION })
+      } else {
+        localStorage.removeItem(CACHE_KEY)
+        localStorage.setItem(CACHE_VER_KEY, CACHE_VERSION)
+      }
     } catch (e) { /* ignore */ }
   }
   try {

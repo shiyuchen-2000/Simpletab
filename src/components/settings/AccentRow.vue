@@ -1,7 +1,7 @@
 <script setup>
 /* 主题色行：内置色块 + 用户自定义色块（可添加、可拖动到范围外删除）
    自定义色块存 state.customAccentPresets，随设置持久化 */
-import { computed, ref } from 'vue'
+import { computed, ref, onBeforeUnmount } from 'vue'
 import { state, save, toast } from '../../store'
 import { t } from '../../i18n'
 import { ACCENT_PRESETS } from '../../settings/config'
@@ -57,6 +57,8 @@ function onDragEnd() {
   dropped = false
   cancelled = false
 }
+/* 拖动中被卸载（切换搜索过滤/关闭设置）时移除 capture 监听，避免永久残留 */
+onBeforeUnmount(() => document.removeEventListener('keydown', onKey, true))
 function removeCustom(c) {
   state.customAccentPresets = custom.value.filter(x => x.toLowerCase() !== c.toLowerCase())
   save()

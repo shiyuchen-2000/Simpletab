@@ -7,13 +7,19 @@ import { state, ui } from './state'
 import { save } from './persistence'
 
 let folderCloseTimer = null
+/* 低配 / 系统减少动效下没有关闭动画，closing 状态不需要保持，立即复位 */
+function closeDelay(ms) {
+  if (state.motionOff) return 0
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return 0
+  return ms
+}
 export function closeFolder() {
   if (!ui.folderOpenId && !ui.folderClosing) return
   ui.folderOpenId = null
   ui.folderClosing = true
   clearTimeout(folderCloseTimer)
   /* 保持 closing 状态足够久，覆盖 3D 翻转关闭动画（0.4s）完整播放后再复位 */
-  folderCloseTimer = setTimeout(() => { ui.folderClosing = false }, 460)
+  folderCloseTimer = setTimeout(() => { ui.folderClosing = false }, closeDelay(460))
 }
 export function openFolder(fid) {
   /* 切换视图的瞬间不打开文件夹：drop 模式下 setView('home') 延迟 560ms 才改 view，
@@ -39,7 +45,7 @@ export function pruneEmptyFolders() {
     ui.folderOpenId = null
     ui.folderClosing = true
     clearTimeout(folderCloseTimer)
-    folderCloseTimer = setTimeout(() => { ui.folderClosing = false }, 240)
+    folderCloseTimer = setTimeout(() => { ui.folderClosing = false }, closeDelay(240))
   }
   state.folders = state.folders.filter(f => !emptyIds.has(f.id))
   return true

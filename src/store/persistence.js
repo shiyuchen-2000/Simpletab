@@ -21,17 +21,29 @@ export async function refreshSyncUsage() {
   if (!hasSyncStorage) { syncUsage.value = 0; return }
   try { syncUsage.value = await chrome.storage.sync.getBytesInUse(null) } catch (e) { syncUsage.value = 0 }
 }
-/* 链接按字节分块，避免单块超 8KB */
+/* 链接按 UTF-8 字节分块，避免中文标题被 .length 低估后单块超 8KB */
+const encoder = new TextEncoder()
+const utf8Length = s => encoder.encode(s).length
 function chunkLinks(links) {
   const blocks = []
   let cur = [], size = 0
   for (const l of links) {
-    const s = JSON.stringify(l).length
+    const s = utf8Length(JSON.stringify(l))
     if (cur.length && size + s > SYNC_BLOCK_BYTES) { blocks.push(cur); cur = []; size = 0 }
     cur.push(l); size += s
   }
   if (cur.length) blocks.push(cur)
   return blocks
+}
+/* 序列化落盘/云端的快照：壁纸独立存 IDB，这里剥离并深拷贝，避免后续修改影响写入结果 */
+function snapshotForStorage(src) {
+  const { wallpaper, wallpaperType, ...rest } = src
+  const { links = [], folders = [], ...settings } = rest
+  return {
+    settingsObj: JSON.parse(JSON.stringify(settings)),
+    foldersObj: JSON.parse(JSON.stringify(folders)),
+    linksArr: JSON.parse(JSON.stringify(links))
+  }
 }
 /* 从 sync 读取完整状态：base（设置+文件夹）+ 链接分块；兼容旧版单 key 内直接含 links 的格式 */
 export async function readSyncState() {
@@ -70,11 +82,14 @@ export async function loadState() {
   }
   /* 壁纸：IndexedDB（新方案）优先；storage 里残留旧 base64 则迁移到 IDB，本轮保留显示。
      无论哪种情况都从 saved 剥离壁纸，避免 applySaved 用旧值覆盖 objectURL */
+  let localWallpaperBlob = null
+  let localWallpaperKnown = false
   try {
-    const blob = await loadWallpaperBlob()
-    if (blob) {
-      state.wallpaper = URL.createObjectURL(blob)
-      state.wallpaperType = kindOfBlob(blob)
+    localWallpaperBlob = await loadWallpaperBlob()
+    localWallpaperKnown = true
+    if (localWallpaperBlob) {
+      state.wallpaper = URL.createObjectURL(localWallpaperBlob)
+      state.wallpaperType = kindOfBlob(localWallpaperBlob)
     } else if (saved && typeof saved.wallpaper === 'string' && saved.wallpaper.startsWith('data:image')) {
       state.wallpaper = saved.wallpaper
       state.wallpaperType = 'image'
@@ -83,10 +98,8 @@ export async function loadState() {
   } catch (e) { /* IDB 不可用不阻塞启动，壁纸显示默认 */ }
   if (saved) { delete saved.wallpaper; delete saved.wallpaperType }
   /* 首次从云端恢复且本机无壁纸：轻提示，避免"壁纸怎么没了"的困惑 */
-  if (fromSync) {
-    try {
-      if (!(await loadWallpaperBlob())) toast(t('ui.toast.syncedWallpaper'))
-    } catch (e) { /* ignore */ }
+  if (fromSync && localWallpaperKnown && !localWallpaperBlob) {
+    toast(t('ui.toast.syncedWallpaper'))
   }
   return saved
 }
@@ -104,11 +117,7 @@ export async function persistState(state) {
   // 壁纸已独立存于 IndexedDB，不再进 storage：消除 base64 膨胀与每次保存的全量序列化。
   // 仅写本地（local / localStorage 兜底）。云端快照由手动「立即同步」pushToCloud 写入——
   // 否则每次改动自动同步会让云端恒等于当前状态，「从云端恢复」永远看不到变化。
-  const { wallpaper, wallpaperType, ...rest } = state
-  const { links = [], folders = [], ...settings } = rest
-  const settingsObj = JSON.parse(JSON.stringify(settings))
-  const foldersObj = JSON.parse(JSON.stringify(folders))
-  const linksArr = JSON.parse(JSON.stringify(links))
+  const { settingsObj, foldersObj, linksArr } = snapshotForStorage(state)
   // 本地：完整数据（设置+文件夹+链接，local 配额大、无单条目限制）；localStorage 仅兜底
   const localObj = { ...settingsObj, folders: foldersObj, links: linksArr }
   if (hasChromeStorage) {
@@ -120,28 +129,31 @@ export async function persistState(state) {
 }
 
 /* 手动推送到云端快照（设置+文件夹一个 key，链接分块，突破 8KB 单条目限制）。
-   仅由「立即同步」调用：把当前状态保存为云端快照，「从云端恢复」可回到该快照。返回是否成功 */
+   仅由「立即同步」调用：把当前状态保存为云端快照，「从云端恢复」可回到该快照。返回是否成功。
+   先写新块、后删多余旧块，并加互斥锁，避免连点/失败时留下半截快照 */
+let pushing = false
 export async function pushToCloud() {
-  if (!hasSyncStorage) return false
-  const { wallpaper, wallpaperType, ...rest } = state
-  const { links = [], folders = [], ...settings } = rest
-  const settingsObj = JSON.parse(JSON.stringify(settings))
-  const foldersObj = JSON.parse(JSON.stringify(folders))
-  const linksArr = JSON.parse(JSON.stringify(links))
+  if (!hasSyncStorage || pushing) return false
+  pushing = true
   try {
+    const { settingsObj, foldersObj, linksArr } = snapshotForStorage(state)
     await chrome.storage.sync.set({ [SYNC_BASE_KEY]: { ...settingsObj, folders: foldersObj } })
-    const all = await chrome.storage.sync.get(null)
-    const oldKeys = Object.keys(all).filter(k => k.startsWith(SYNC_LINKS_PREFIX))
-    if (oldKeys.length) await chrome.storage.sync.remove(oldKeys)
     const blocks = chunkLinks(linksArr)
     for (let i = 0; i < blocks.length; i++) {
       await chrome.storage.sync.set({ [SYNC_LINKS_PREFIX + i]: blocks[i] })
     }
+    const all = await chrome.storage.sync.get(null)
+    const stale = Object.keys(all)
+      .filter(k => k.startsWith(SYNC_LINKS_PREFIX))
+      .filter(k => parseInt(k.slice(SYNC_LINKS_PREFIX.length), 10) >= blocks.length)
+    if (stale.length) await chrome.storage.sync.remove(stale)
     refreshSyncUsage()
     return true
   } catch (e) {
     toast(t('ui.toast.syncFull'), 'err')
     return false
+  } finally {
+    pushing = false
   }
 }
 /* 将已读取的数据合并进响应式 state（缺失字段回落到当前默认） */
@@ -167,7 +179,7 @@ export function applySaved(saved) {
     dateColor: saved.dateColor ?? state.dateColor,
     autoColor: saved.autoColor ?? state.autoColor,
     engine: saved.engine ?? state.engine,
-    engines: saved.engines ?? state.engines,
+    engines: Array.isArray(saved.engines) && saved.engines.length ? saved.engines : state.engines,
     wallpaper: saved.wallpaper ?? state.wallpaper,
     wallpaperType: saved.wallpaperType ?? state.wallpaperType,
     dockEnabled: saved.dockEnabled ?? state.dockEnabled,
@@ -197,11 +209,11 @@ export function applySaved(saved) {
     motionOff: saved.motionOff ?? state.motionOff,
     locale: saved.locale ?? state.locale,
     customAccentPresets: Array.isArray(saved.customAccentPresets) ? saved.customAccentPresets : state.customAccentPresets,
-    dockOrder: saved.dockOrder ?? state.dockOrder,
-    pinnedSettings: saved.pinnedSettings ?? state.pinnedSettings,
-    links: saved.links ?? state.links,
-    folders: saved.folders ?? state.folders,
-    customPresets: saved.customPresets ?? state.customPresets
+    dockOrder: Array.isArray(saved.dockOrder) ? saved.dockOrder : state.dockOrder,
+    pinnedSettings: Array.isArray(saved.pinnedSettings) ? saved.pinnedSettings : state.pinnedSettings,
+    links: Array.isArray(saved.links) ? saved.links : state.links,
+    folders: Array.isArray(saved.folders) ? saved.folders : state.folders,
+    customPresets: Array.isArray(saved.customPresets) ? saved.customPresets : state.customPresets
   })
 }
 /* 启动时本地无数据时，延迟重试从 sync 恢复（等待账号云同步重新拉取） */
@@ -209,7 +221,7 @@ export async function restoreFromSync() {
   if (!hasSyncStorage) return false
   try {
     const data = await readSyncState()
-    if (data) { applySaved(data); refreshSyncUsage(); return true }
+    if (data) { applySaved(data); save(); refreshSyncUsage(); return true }
   } catch (e) { /* ignore */ }
   return false
 }
@@ -240,7 +252,10 @@ function buildSnapshot() {
 }
 export function save() {
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => persistState(buildSnapshot()), 120)
+  saveTimer = setTimeout(() => {
+    saveTimer = null
+    persistState(buildSnapshot())
+  }, 120)
 }
 /* 页面隐藏/关闭时立即落盘：newtab 页生命周期短，防抖期间关闭标签页会丢最近改动（H3）。
    仅当存在未保存的防抖定时器时才 flush，避免每次隐藏都重复全量写入 */

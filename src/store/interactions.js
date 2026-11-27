@@ -31,7 +31,6 @@ export function setView(v) {
     setTimeout(() => {
       ui.linksLeaving = false
       state.view = 'home'
-      ui.homeLeaving = false
       save()
     }, 620)
     return
@@ -39,16 +38,7 @@ export function setView(v) {
   state.view = v
   closeAllPopups()
   closeFolder()
-  if (v === 'home') {
-    ui.homeLeaving = false
-    save()
-    return
-  }
-  if (v === 'links') {
-    ui.homeLeaving = true
-    setTimeout(() => { ui.homeLeaving = false }, 280)
-    save()
-  }
+  save()
 }
 export function closeAllPopups() {
   ui.dropdownOpen = false

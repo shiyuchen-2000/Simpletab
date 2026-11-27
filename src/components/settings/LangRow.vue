@@ -1,8 +1,8 @@
 <script setup>
 /* 语言设置行：自定义下拉（与 seg / 玻璃浮层同一套材质，避免原生 select 的系统样式割裂）
    切换后 t() 立即重渲染；点击外部 / Esc 收起 */
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { state, save } from '../../store'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { state, ui, save } from '../../store'
 import { t } from '../../i18n'
 import { localeOptions } from '../../settings/config'
 
@@ -29,6 +29,8 @@ onBeforeUnmount(() => {
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onDocKey)
 })
+/* 设置弹窗关闭时复位下拉：组件常驻，否则下次打开设置仍是展开态 */
+watch(() => ui.modal, v => { if (v !== 'settings') open.value = false })
 </script>
 
 <template>

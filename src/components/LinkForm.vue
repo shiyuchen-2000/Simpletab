@@ -8,7 +8,8 @@ const okText = computed(() => ui.linkForm.batch ? t('ui.form.batchOk') : (ui.lin
 const formStyle = computed(() => ({ top: ui.linkForm.top + 'px', left: ui.linkForm.left + 'px', transformOrigin: ui.linkForm.origin }))
 
 function onKeydown(e) {
-  if (e.key === 'Escape') { closeForm(); return }
+  /* 阻止 Esc 冒泡到 App：否则关闭表单的同时会切页/关文件夹 */
+  if (e.key === 'Escape') { e.stopPropagation(); closeForm(); return }
   if (e.key !== 'Enter') return
   /* 批量模式 Enter 用于换行，Ctrl/⌘+Enter 提交 */
   if (ui.linkForm.batch) {

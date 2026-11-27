@@ -14,9 +14,12 @@ import { fetchPageTitle } from './pageTitle'
 import { t } from '../i18n'
 
 /* ---------- 链接增删改 ---------- */
+/* 表单关闭收尾定时器：打开/重新打开时取消，避免旧回调把新表单隐藏 */
+let formCloseTimer = null
 export function openAddForm(anchorEl, folderId) {
   /* 实时预览模式：禁止打开添加/编辑表单 */
   if (ui.preview) { toast(t('ui.toast.previewAddBlocked')); return }
+  clearTimeout(formCloseTimer)   // 取消上一次关闭的收尾，避免旧回调把刚打开的表单隐藏
   ui.linkForm.closing = false   // 打开时重置关闭动画状态，避免残留 closing 类
   ui.linkForm.mode = 'add'
   ui.linkForm.id = null
@@ -42,6 +45,7 @@ function showForm(anchorEl) {
 export function openEditForm(anchorEl, id) {
   const l = state.links.find(x => x.id === id)
   if (!l) return
+  clearTimeout(formCloseTimer)   // 取消上一次关闭的收尾
   ui.linkForm.closing = false   // 打开时重置关闭动画状态
   ui.linkForm.mode = 'edit'
   ui.linkForm.id = id
@@ -77,7 +81,8 @@ function positionForm(anchorEl) {
 export function closeForm() {
   if (!ui.linkForm.visible || ui.linkForm.closing) return
   ui.linkForm.closing = true
-  setTimeout(() => { ui.linkForm.visible = false; ui.linkForm.closing = false }, 190)
+  clearTimeout(formCloseTimer)
+  formCloseTimer = setTimeout(() => { ui.linkForm.visible = false; ui.linkForm.closing = false }, 190)
 }
 /* 保存后异步读取网页标题：仅在标题仍为兜底值、网址未变时更新，
    避免覆盖用户随后的手动修改 */

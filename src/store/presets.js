@@ -6,8 +6,8 @@ import { state } from './state'
 import { uid } from './utils'
 import { save } from './persistence'
 
-/* 外观相关字段（保存当前设置为自定义预设） */
-const PRESET_FIELDS = [
+/* 外观相关字段（保存当前设置为自定义预设；导入/应用预设时作为白名单） */
+export const PRESET_FIELDS = [
   'theme', 'style', 'accentColor', 'glassStrength', 'glassShine', 'cardRadius', 'tileDensity',
   'searchRadius', 'searchWidth', 'searchOpacity', 'searchSwap', 'dockOpacity', 'iconShape', 'iconSize', 'iconGlow', 'tileHoverLift', 'dockHoverLift',
   'tileText', 'searchAnim', 'tileEnter', 'folderAnim', 'hour12', 'clockPos', 'clockColor', 'dateColor',

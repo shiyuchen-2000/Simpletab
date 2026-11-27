@@ -7,6 +7,7 @@ import { state, ui, DEFAULT_SETTINGS } from './state'
 import { save } from './persistence'
 import { stopWallpaperRotate } from './wallpaper'
 import { clearWallpaperBlob, clearFolderImages } from './wallpaperDB'
+import { clearWallpaperThumb } from './wallpaperThumb'
 
 export function resetSettings() {
   const oldWallpaper = state.wallpaper
@@ -44,6 +45,8 @@ export function resetSettings() {
     clearWallpaperBlob().catch(() => {})
   }
   if (oldFolderCount) clearFolderImages(0, oldFolderCount).catch(() => {})
+  /* 首帧缩略图也清掉，否则重置后下一次打开仍先用旧壁纸缩略图铺底 */
+  clearWallpaperThumb()
   ui.searchFilter = ''
   save()
 }

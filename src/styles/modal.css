@@ -1,9 +1,9 @@
 /* ============ 弹窗 ============ */
 .modal-backdrop{position:fixed;inset:0;z-index:var(--z-modal);display:none;align-items:center;justify-content:center;background:rgba(0,15,18,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
-.modal-backdrop.show{display:flex;animation:fadeIn .28s ease both;}
-.modal-backdrop.closing{display:flex;animation:fadeOut .24s ease both;}
-.modal{position:relative;width:min(560px,92vw);max-height:86vh;overflow-y:auto;padding:1.6rem 1.7rem;border-radius:22px;clip-path:inset(0 round 22px);background:var(--glass-modal);border:1px solid var(--glass-border);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:0 24px 70px rgba(0,0,0,.4);animation:modalIn .45s var(--ease) backwards;transition:transform .5s var(--ease), transform-origin .5s var(--ease);}
-.modal-backdrop.closing .modal{animation:modalOut .24s var(--ease) both;}
+.modal-backdrop.show{display:flex;animation:fadeIn .2s ease both;}
+.modal-backdrop.closing{display:flex;animation:fadeOut .2s ease both;}
+.modal{position:relative;width:min(560px,92vw);max-height:86vh;overflow-y:auto;padding:1.6rem 1.7rem;border-radius:22px;clip-path:inset(0 round 22px);background:var(--glass-modal);border:1px solid var(--glass-border);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:0 24px 70px rgba(0,0,0,.4);animation:modalIn .32s var(--ease) backwards;transition:transform .5s var(--ease), transform-origin .5s var(--ease);}
+.modal-backdrop.closing .modal{animation:modalOut .2s var(--ease) both;}
 /* 设置面板从顶部齿轮锚点展开 / 缩回（transform-origin 由组件动态指向齿轮中心，非屏幕中心） */
 /* 弹窗入场：绕「左上↔右下」对角线轴从页面中心翻转出来（与关闭按钮 hover 的 3D 倾斜同一套效果） */
 @keyframes modalIn{

@@ -162,7 +162,7 @@ export default {
   'settings.options.theme.light': '亮色',
   'settings.options.theme.dark': '黑暗',
   'settings.options.style.glass': '毛玻璃',
-  'settings.options.style.fluent': 'Fluent 2',
+  'settings.options.style.fluent': 'Fluent',
   'settings.options.style.borderless': '无界',
   'settings.options.date.cnLong': '2026年8月14日 星期五',
   'settings.options.date.cnShort': '2026-08-14 周五',

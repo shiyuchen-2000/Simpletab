@@ -64,7 +64,6 @@ export const isVideoWallpaper = computed(() => !!state.wallpaper && state.wallpa
 // 非持久化 UI 状态
 export const ui = reactive({
   now: new Date(),
-  homeLeaving: false,
   linksLeaving: false,
   dropdownOpen: false, dropdownClosing: false, layoutEdit: false, preview: false,
   modal: null,                 // 'settings' | 'wallpaper' | 'about' | null

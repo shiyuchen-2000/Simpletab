@@ -39,15 +39,24 @@ async function normalizeFolderImage(file) {
 }
 let wallpaperRotateTimer = null
 export function stopWallpaperRotate() { if (wallpaperRotateTimer) { clearInterval(wallpaperRotateTimer); wallpaperRotateTimer = null } }
+/* 代际 token：定时器/手动/导入可能并发调用，异步读取完成后只有最新一次能落地，
+   避免旧请求覆盖新图或清空后又把已删除的图设回来 */
+let applyToken = 0
 async function applyFolderWallpaper(i) {
+  const token = ++applyToken
   if (i < 0 || i >= state.wallpaperFolderCount) return
   const blob = await loadFolderImage(i).catch(() => null)
-  if (!blob) return
+  if (!blob || token !== applyToken) return
   const old = state.wallpaper
-  if (old && old.startsWith('blob:')) URL.revokeObjectURL(old)
+  if (old && old.startsWith('blob:')) {
+    /* 视频壁纸正在解码时立即 revoke 会报 Failed to load resource，延迟释放 */
+    if (state.wallpaperType === 'video') setTimeout(() => URL.revokeObjectURL(old), 1000)
+    else URL.revokeObjectURL(old)
+  }
   state.wallpaper = URL.createObjectURL(blob)
   state.wallpaperType = 'image'
   state.wallpaperFolderIndex = i
+  save()   // 轮换进度落盘，刷新/新标签页不丢当前索引
   saveWallpaperThumb(blob)   // 首帧缩略图：下次刷新先用这张小图顶上
 }
 function startWallpaperRotate() {
@@ -62,7 +71,9 @@ function startWallpaperRotate() {
 export function initWallpaperRotate() {
   if (!state.wallpaperFolderCount || !state.wallpaperFolderMode) return
   if (state.wallpaperFolderMode === 'timer') {
-    applyFolderWallpaper(state.wallpaperFolderIndex >= 0 ? state.wallpaperFolderIndex : 0)
+    /* 索引可能因导入后数量变小而越界：clamp 后再应用，避免首屏无壁纸 */
+    const idx = state.wallpaperFolderIndex
+    applyFolderWallpaper(idx >= 0 && idx < state.wallpaperFolderCount ? idx : 0)
     startWallpaperRotate()
   } else {
     applyFolderWallpaper(Math.floor(Math.random() * state.wallpaperFolderCount))
@@ -89,23 +100,28 @@ export function rotateWallpaperNow() {
 /* 导入文件夹图片（File[]，过滤图片类型），存入 IndexedDB 并立即应用第一张 */
 export async function importWallpaperFolder(files) {
   if (!files || !files.length) { toast(t('ui.wallpaper.noSelection'), 'err'); return 0 }
-  const saved = []
+  /* 只用连续写入下标：坏图跳过时不能让索引出现空洞，否则 count 与 IDB key 错位，
+     轮换会读到空白/旧图，清理范围也会误删刚写入的图片 */
+  let count = 0
   for (let i = 0; i < files.length; i++) {
     const blob = await normalizeFolderImage(files[i])
-    if (blob) { try { await saveFolderImage(blob, i) } catch (e) { continue } saved.push(i) }
+    if (!blob) continue
+    try { await saveFolderImage(blob, count) } catch (e) { continue }
+    count++
   }
-  if (!saved.length) { toast(t('ui.wallpaper.folderUnreadable'), 'err'); return 0 }
+  if (!count) { toast(t('ui.wallpaper.folderUnreadable'), 'err'); return 0 }
   const oldCount = state.wallpaperFolderCount
-  if (oldCount > saved.length) await clearFolderImages(saved.length, oldCount).catch(() => {})
-  state.wallpaperFolderCount = saved.length
+  if (oldCount > count) await clearFolderImages(count, oldCount).catch(() => {})
+  state.wallpaperFolderCount = count
   if (!state.wallpaperFolderMode) state.wallpaperFolderMode = 'open'
   save()
   await applyFolderWallpaper(0)
   startWallpaperRotate()
-  return saved.length
+  return count
 }
 export async function clearWallpaperFolder() {
   stopWallpaperRotate()
+  applyToken++   // 作废所有在途的 applyFolderWallpaper，避免清空后旧图又被设回来
   const n = state.wallpaperFolderCount
   if (n) await clearFolderImages(0, n).catch(() => {})
   const wasFolderActive = state.wallpaperFolderIndex >= 0
@@ -115,7 +131,9 @@ export async function clearWallpaperFolder() {
   /* 仅当当前壁纸来自文件夹时才切换：清掉后恢复到之前的静态壁纸（IDB main）或默认，
      保证与刷新后 loadWallpaperBlob 的结果一致（不丢失此前单独上传的静态壁纸） */
   if (wasFolderActive && state.wallpaper && state.wallpaper.startsWith('blob:')) {
-    URL.revokeObjectURL(state.wallpaper)
+    const old = state.wallpaper
+    if (state.wallpaperType === 'video') setTimeout(() => URL.revokeObjectURL(old), 1000)
+    else URL.revokeObjectURL(old)
     state.wallpaper = null
     state.wallpaperType = null
     try {

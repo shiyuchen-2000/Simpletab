@@ -29,3 +29,20 @@
     #000 var(--reveal-r),
     transparent calc(var(--reveal-r) + 64px));
 }
+
+/* 设计风格切换（毛玻璃 / Fluent / 无界）线性扫过：
+   新画面从上往下覆盖旧画面，8% 羽化；--reveal-p 从 0% 推到 108%，
+   多出的 8% 保证底部边缘也被完全覆盖。方向由 --reveal-angle 控制 */
+@property --reveal-p{
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+html[data-reveal="linear"]::view-transition-new(root){
+  -webkit-mask-image: linear-gradient(var(--reveal-angle, 180deg),
+    #000 calc(var(--reveal-p) - 8%),
+    transparent calc(var(--reveal-p) + 8%));
+  mask-image: linear-gradient(var(--reveal-angle, 180deg),
+    #000 calc(var(--reveal-p) - 8%),
+    transparent calc(var(--reveal-p) + 8%));
+}

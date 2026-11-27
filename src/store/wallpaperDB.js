@@ -20,20 +20,28 @@ function db() {
         req.onerror = () => reject(req.error)
         req.onblocked = () => reject(new Error('IndexedDB blocked'))
       } catch (e) { reject(e) }
+    }).catch(e => {
+      /* 临时失败（另一标签页升级/blocked）不应让本次会话永久不可用：清缓存以便下次重试 */
+      _dbPromise = null
+      throw e
     })
   }
   return _dbPromise
 }
 
-/* 单请求事务封装：fn(store) 返回 IDBRequest */
+/* 单请求事务封装：fn(store) 返回 IDBRequest。
+   以 transaction.oncomplete 作为成功信号：写事务可能请求成功但随后 abort（配额/磁盘错误） */
 function txn(mode, fn) {
   return db().then(d => new Promise((resolve, reject) => {
     try {
       const t = d.transaction(STORE, mode)
       const req = fn(t.objectStore(STORE))
-      req.onsuccess = () => resolve(req.result)
+      let result
+      req.onsuccess = () => { result = req.result }
       req.onerror = () => reject(req.error || t.error)
+      t.oncomplete = () => resolve(result)
       t.onabort = () => reject(t.error)
+      t.onerror = () => reject(t.error)
     } catch (e) { reject(e) }
   }))
 }

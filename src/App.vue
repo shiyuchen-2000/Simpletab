@@ -21,8 +21,7 @@ import TourGuide from './components/TourGuide.vue'
 import { t } from './i18n'
 
 const homeClasses = computed(() => ({
-  hidden: state.view !== 'home',
-  'home-leaving': ui.homeLeaving
+  hidden: state.view !== 'home'
 }))
 
 const bgStyle = computed(() => {
@@ -67,6 +66,8 @@ watch(() => state.view, async v => {
 const INTERACTIVE = '.tile, #gearZone, .dropdown, .modal-backdrop, .overlay-form, .context-menu, .confirm-backdrop, .folder-panel, .toast, .preview-back'
 
 function onContextMenu(e) {
+  /* 弹窗/确认框/链接表单打开时，右键交给它们自己的区域处理，不切视图 */
+  if (ui.modal || ui.confirm.visible || ui.linkForm.visible) return
   /* 实时预览模式：仅保留主页空白右键切视图，其余（磁贴/拓展坞/文件夹右键菜单）一律禁用 */
   if (ui.preview) {
     if (state.view === 'home' && !e.target.closest('.search-bar') && !e.target.closest('.dock-item')) {
@@ -116,6 +117,8 @@ function onKeydown(e) {
   }
   if (e.key !== 'Escape') return
   if (ui.tourActive) return   // 新手指引期间锁定 Esc 切视图，避免打断引导
+  /* 弹窗/确认框/链接表单自己处理 Esc，避免连带切页或关文件夹 */
+  if (ui.modal || ui.confirm.visible || ui.linkForm.visible) return
   if (state.view === 'links') {
     if (ui.folderOpenId || ui.folderClosing) closeFolder()
     else setView('home')

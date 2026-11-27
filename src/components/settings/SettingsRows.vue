@@ -3,7 +3,7 @@
    layout 行通过事件上报父级（需父级弹窗实例执行关闭/进入编辑器）。
    state 全局响应式，行组件直接读写 store */
 import { computed } from 'vue'
-import { state, save, toast, resolvedTheme, autoFitClockColors, setThemeWithReveal } from '../../store'
+import { state, save, toast, resolvedTheme, autoFitClockColors, setThemeWithReveal, setStyleWithReveal } from '../../store'
 import { t } from '../../i18n'
 import {
   hourOptions, themeOptions, styleOptions, dateOptions, dockCountOptions,
@@ -88,7 +88,7 @@ function setClockPos(v) { state.clockPos = v; clearCustomPos('clock'); save() }
 function setSearchPos(v) { state.searchPos = v; clearCustomPos('search'); save() }
 function setDockPos(v) { state.dockPos = v; clearCustomPos('dock'); save() }
 function setTheme(v, e) { setThemeWithReveal(v, e) }
-function setStyle(v) { state.style = v; save() }
+function setStyle(v, e) { setStyleWithReveal(v, e) }
 function setDateFormat(v) { state.dateFormat = v; save() }
 function setDockCount(v) { state.dockCount = parseInt(v, 10); save() }
 function toggle(field) {
@@ -219,8 +219,8 @@ function toggle(field) {
     <!-- 风格 -->
     <div v-else-if="r.id === 'style'" class="set-row">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
-      <div class="seg">
-        <button v-for="[v, label] in styleOptions" :key="v" :class="{ on: state.style === v }" @click="setStyle(v)">{{ t(label) }}</button>
+      <div class="seg seg-nowrap">
+        <button v-for="[v, label] in styleOptions" :key="v" :class="{ on: state.style === v }" @click="setStyle(v, $event)">{{ t(label) }}</button>
       </div>
     </div>
     <!-- 主题色：内置色块 + 自定义色块（可添加 / 拖出删除） -->
@@ -346,4 +346,7 @@ function toggle(field) {
 .pin-btn:hover{color:var(--accent-text);background:var(--glass-soft);}
 .pin-btn.on{color:var(--accent);}
 .pin-btn.on svg{fill:currentColor;}
+/* 风格行三项固定一行：Fluent 选中时文案最长且加粗，临界宽度会触发 .seg 换行 */
+.seg-nowrap{flex:none;flex-wrap:nowrap;}
+.seg-nowrap button{white-space:nowrap;}
 </style>

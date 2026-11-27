@@ -3,6 +3,7 @@
 // 导出不含壁纸（壁纸走 IndexedDB，本设备独立）；导入为整体覆盖
 // ============================================================
 import { state, save, readSyncState, normalizeUrl, uid, DEFAULT_ENGINES } from './index'
+import { PRESET_FIELDS } from './presets'
 import { t } from '../i18n'
 
 const APP_TAG = 'SimpleTab'
@@ -62,6 +63,24 @@ const sanitizeEngine = e => {
   return { key: typeof e.key === 'string' ? e.key : uid(), name: e.name, url: e.url }
 }
 
+/* 自定义预设：只保留白名单字段，防止导入文件借预设覆盖 links/engines 等任意 state */
+function sanitizePresetEntry(p) {
+  if (!p || typeof p !== 'object' || typeof p.id !== 'string') return null
+  const settings = {}
+  if (p.settings && typeof p.settings === 'object') {
+    for (const k of PRESET_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(p.settings, k)) settings[k] = p.settings[k]
+    }
+  }
+  return {
+    id: p.id,
+    name: typeof p.name === 'string' ? p.name.slice(0, 40) : '',
+    desc: typeof p.desc === 'string' ? p.desc.slice(0, 80) : '',
+    time: Number.isFinite(p.time) ? p.time : Date.now(),
+    settings
+  }
+}
+
 export function applyImport(data, opts = { settings: true, links: true }) {
   const err = validate(data)
   if (err) return err
@@ -70,15 +89,33 @@ export function applyImport(data, opts = { settings: true, links: true }) {
   if (opts.settings) {
     for (const k of Object.keys(s)) {
       if (SKIP_KEYS.includes(k)) continue
-      /* 搜索引擎单独清洗：url 协议白名单 + {q} 校验，防止注入恶意搜索跳转（H1） */
-      if (k === 'engines' && Array.isArray(s[k])) {
-        const cleaned = s[k].map(sanitizeEngine).filter(Boolean)
+      /* 搜索引擎单独清洗：url 协议白名单 + {q} 校验，防止注入恶意搜索跳转（H1）；
+         非数组也要走这里，否则原样赋值会让首页渲染抛错 */
+      if (k === 'engines') {
+        const cleaned = Array.isArray(s[k]) ? s[k].map(sanitizeEngine).filter(Boolean) : []
         state.engines = cleaned.length ? cleaned : DEFAULT_ENGINES
         continue
       }
       /* 拓展坞顺序只接受字符串 id 数组，避免畸形数据破坏渲染 */
       if (k === 'dockOrder') {
         state.dockOrder = Array.isArray(s[k]) ? s[k].filter(x => typeof x === 'string') : []
+        continue
+      }
+      /* 常用设置收藏：只接受字符串数组，非数组会在设置弹窗里 .filter 抛错 */
+      if (k === 'pinnedSettings') {
+        state.pinnedSettings = Array.isArray(s[k]) ? s[k].filter(x => typeof x === 'string') : []
+        continue
+      }
+      /* 自定义主题色：只接受合法 #RRGGBB */
+      if (k === 'customAccentPresets') {
+        state.customAccentPresets = Array.isArray(s[k])
+          ? s[k].filter(x => typeof x === 'string' && /^#[0-9a-fA-F]{6}$/.test(x))
+          : []
+        continue
+      }
+      /* 自定义预设：逐项清洗并只保留白名单字段 */
+      if (k === 'customPresets') {
+        state.customPresets = Array.isArray(s[k]) ? s[k].map(sanitizePresetEntry).filter(Boolean) : []
         continue
       }
       state[k] = s[k]
@@ -89,8 +126,12 @@ export function applyImport(data, opts = { settings: true, links: true }) {
     }
   }
   if (opts.links) {
+    const folders = (Array.isArray(s.folders) ? s.folders.map(sanitizeFolder) : []).filter(Boolean)
+    const folderIds = new Set(folders.map(f => f.id))
+    state.folders = folders
+    /* folderId 指向不存在的文件夹时置空，否则链接既不在根网格也不在文件夹里，等于“消失” */
     state.links = (Array.isArray(s.links) ? s.links.map(sanitizeLink) : []).filter(Boolean)
-    state.folders = (Array.isArray(s.folders) ? s.folders.map(sanitizeFolder) : []).filter(Boolean)
+      .map(l => ({ ...l, folderId: l.folderId && folderIds.has(l.folderId) ? l.folderId : null }))
   }
   save()
   return null

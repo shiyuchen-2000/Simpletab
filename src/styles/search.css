@@ -49,7 +49,7 @@
   transition:width .55s var(--ease), transform .45s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
   cursor:text;
   /* 独立合成层：避免宽度动画期间毛玻璃 ::before 每帧重采样导致边缘抖动 */
-  transform:translateZ(0);will-change:width;
+  transform:translateZ(0);
 }
 /* 毛玻璃放静态伪元素：主页进入动画已改纯位移（不动 opacity），backdrop 采样进入即就绪 */
 .search-bar::before{

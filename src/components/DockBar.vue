@@ -14,20 +14,34 @@ const dockClass = computed(() => ({ 'dock-visible': visible.value }))
    只有图标动，背景保持静止：图标最大浮起 0.6×设置，不超过容器 padding，不会被 overflow 裁切 */
 const dockRef = ref(null)
 const RANGE = 100     // 影响半径 px
+let dockFrame = 0
+let dockX = 0
 function onDockMove(e) {
   if (dockDragId.value) return   // 拖拽排序中禁用浮起动画
-  const items = dockRef.value?.children
-  if (!items) return
-  const lift = state.dockHoverLift ?? 6
-  for (const el of items) {
-    const r = el.getBoundingClientRect()
-    const d = Math.abs(e.clientX - (r.left + r.width / 2))
-    const k = Math.max(0, 1 - d / RANGE)
-    el.style.setProperty('--dock-lift', (-lift * 0.6 * k).toFixed(2) + 'px')
-    el.style.setProperty('--dock-scale', (1 + (lift / 100) * k).toFixed(3))
-  }
+  dockX = e.clientX
+  if (dockFrame) return
+  /* 每帧最多算一次：先收集所有图标中心，再统一写 CSS 变量，避免读写交替触发多次同步布局 */
+  dockFrame = requestAnimationFrame(() => {
+    dockFrame = 0
+    const items = dockRef.value?.children
+    if (!items) return
+    /* 低配模式关闭动效：归零，避免 mousemove 仍写入位移 */
+    const lift = state.motionOff ? 0 : (state.dockHoverLift ?? 6)
+    const centers = []
+    for (const el of items) {
+      const r = el.getBoundingClientRect()
+      centers.push({ el, x: r.left + r.width / 2 })
+    }
+    for (const { el, x } of centers) {
+      const d = Math.abs(dockX - x)
+      const k = Math.max(0, 1 - d / RANGE)
+      el.style.setProperty('--dock-lift', (-lift * 0.6 * k).toFixed(2) + 'px')
+      el.style.setProperty('--dock-scale', (1 + (lift / 100) * k).toFixed(3))
+    }
+  })
 }
 function onDockLeave() {
+  if (dockFrame) { cancelAnimationFrame(dockFrame); dockFrame = 0 }
   const items = dockRef.value?.children
   if (!items) return
   for (const el of items) {

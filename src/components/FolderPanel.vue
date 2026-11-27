@@ -166,17 +166,7 @@ function onWheel(e) {
   switchFolder(e.deltaY > 0 ? 1 : -1)
 }
 
-/* 文件夹打开 / 关闭动画期间标记 body：暂停全屏折射与磁贴采样，
-   动画结束后立即恢复，静止打开时背后的液态玻璃仍可见 */
-let folderAnimTimer = null
-function markFolderAnimating(ms) {
-  document.body.classList.add('folder-animating')
-  clearTimeout(folderAnimTimer)
-  folderAnimTimer = setTimeout(() => document.body.classList.remove('folder-animating'), ms)
-}
-
 watch(() => ui.folderOpenId, async (id, prev) => {
-  markFolderAnimating(id ? 850 : 550)
   editing.value = false
   /* 打开时保留当前文件夹：关闭后 folderOpenId 清空，computed 回退到 displayFolder，
      面板才不立即卸载，能完整播放关闭动画（翻转落回磁贴） */
@@ -256,12 +246,18 @@ watch(() => ui.folderOpenId, async (id, prev) => {
 })
 // 动画结束后清掉 displayFolder（打开时 folder 走 folderOpenId，仅关闭动画回退用 displayFolder）
 function onAnimationEnd(e) {
-  if (e.target !== e.currentTarget) return
-  /* 仅关闭动画（backdrop fadeOut）结束时清 displayFolder；
-     打开动画（fadeIn）结束不清，否则关闭时面板无内容可回退、直接卸载，关闭动画失效 */
   if (!ui.folderClosing) return
+  /* 以面板自身的关闭动画为准（0.24s 缩放 / 0.4s 翻转）；
+     遮罩 fadeOut 只有 0.2s，按遮罩结束清理会让翻转后半段被截断。
+     animationend 会冒泡到遮罩根元素 */
+  if (!(e.target instanceof Element) || !e.target.classList.contains('folder-panel')) return
   displayFolder.value = null
 }
+/* 兜底：低配/系统减少动效下 animation:none 不会触发 animationend，
+   等 folders.js 的 closing 计时结束后再清一次，避免旧面板常驻 */
+watch(() => ui.folderClosing, v => {
+  if (!v && !ui.folderOpenId) displayFolder.value = null
+})
 
 function startEdit() { editing.value = true; editTitle.value = folder.value?.title || '' }
 function commitEdit() {
@@ -354,7 +350,7 @@ function moveFolderLink(clientX, clientY) {
 }
 onBeforeUnmount(() => {
   clearDropLine(); clearTimeout(hintTimer)
-  clearTimeout(folderEnterTimer)
+  clearTimeout(folderEnterTimer); clearTimeout(fastTimer)
   if (typeof window !== 'undefined') window.removeEventListener('resize', updateMiniPos)
 })
 
@@ -393,7 +389,7 @@ function openLink(l) { openLinkUrl(l.url) }
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
             </span>
             <input v-if="editing" class="fp-title-input" v-model="editTitle"
-                   @blur="commitEdit" @keydown.enter="commitEdit" @keydown.esc="editing = false">
+                   @blur="commitEdit" @keydown.enter="commitEdit" @keydown.esc.stop="editing = false">
             <span v-else class="fp-title" @dblclick="startEdit">{{ folder.title }}</span>
             <span class="fp-count">{{ t('ui.folder.count', { n: links.length }) }}</span>
             <button class="fp-rm" :title="t('ui.folder.deleteTitle')" @click="deleteFolder(folder.id)">

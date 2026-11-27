@@ -1,6 +1,6 @@
 <script setup>
 import { watch } from 'vue'
-import { state, ui, startTour, setView } from '../store'
+import { state, ui, save, closeFolder, closeAllPopups, startTour } from '../store'
 import { t } from '../i18n'
 
 function onGearClick() {
@@ -24,9 +24,18 @@ function openPanel(name) {
   /* 打开任意设置面板时关闭新建/编辑链接弹窗，避免两个浮层叠加 */
   ui.linkForm.visible = false
   /* 设置弹窗弹出前先切到搜索页（主页）：位置/布局类设置项在主页可见性最好。
-     必须在设 ui.modal 之前调用——setView 内部的 closeAllPopups 会清空 ui.modal，
-     若顺序反了会刚打开弹窗又被关闭 */
-  if (name === 'settings') setView('home')
+     弹窗会盖住链接页，因此跳过「磁贴依次收起」的 620ms 过渡直接切页，
+     避免收起动画与弹窗入场动画叠加造成打开卡顿。
+     必须在设 ui.modal 之前调用——closeAllPopups 会清空 ui.modal */
+  if (name === 'settings') {
+    closeAllPopups()
+    closeFolder()
+    if (state.view !== 'home') {
+      ui.linksLeaving = false
+      state.view = 'home'
+      save()
+    }
+  }
   ui.modal = name
 }
 /* 安装扩展：打开宣传页/下载页（新标签页） */
