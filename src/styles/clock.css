@@ -21,6 +21,7 @@ body:not(.links-open) #clockWrap{pointer-events:auto;cursor:pointer;}
   font-variant-numeric:tabular-nums;
   display:flex;align-items:baseline;justify-content:center;gap:.06em;
   color:var(--clock-text);
+  transition:color .5s ease;
   /* 渐变文字：上亮下暗金属质感；不支持 background-clip 时回退实色 */
   background:var(--clock-grad, none);
   -webkit-background-clip:text;
@@ -30,9 +31,7 @@ body:not(.links-open) #clockWrap{pointer-events:auto;cursor:pointer;}
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .clock-time{color:transparent;}
 }
-.clock-time .colon{font-weight:200;animation:none;}
-.clock-time.blink .colon{animation:blink 1s steps(1) infinite;}
-@keyframes blink{50%{opacity:0;}}
+.clock-time .colon{font-weight:200;}
 @keyframes fadeOnly{from{opacity:0;}to{opacity:1;}}
-.clock-date{margin-top:.8rem;font-size:clamp(.95rem,2.2vw,1.25rem);color:var(--clock-date,var(--text-dim));letter-spacing:.18em;}
+.clock-date{margin-top:.8rem;font-size:clamp(.95rem,2.2vw,1.25rem);color:var(--clock-date,var(--text-dim));letter-spacing:.18em;transition:color .5s ease;}
 .clock-ampm{font-size:.32em;font-weight:400;letter-spacing:.08em;color:var(--accent-text);}

@@ -18,7 +18,7 @@ const DEFAULT_LINKS = [
 const DEFAULT_FOLDERS = [{ id: 'f1', title: '开发工具' }]
 
 const DEFAULTS = {
-  view: 'home', theme: 'dark', style: 'glass', hour12: false, showSeconds: false, blink: false,
+  view: 'home', theme: 'dark', style: 'glass', hour12: false, showSeconds: false,
   clockFont: 'system-ui', clockColor: null, clockPos: 'top', autoColor: false, searchPos: 'mid', dockPos: 'bottom', layoutCustom: null,
   wallpaperFolderMode: null, wallpaperFolderInterval: 30, wallpaperFolderIndex: -1, wallpaperFolderCount: 0,
   showDate: true, dateFormat: 'cn-long', dateColor: null,
@@ -37,7 +37,7 @@ const DEFAULTS = {
 
 /* 默认设置快照（用于重置） */
 export const DEFAULT_SETTINGS = {
-  theme: DEFAULTS.theme, style: DEFAULTS.style, hour12: DEFAULTS.hour12, showSeconds: DEFAULTS.showSeconds, blink: DEFAULTS.blink,
+  theme: DEFAULTS.theme, style: DEFAULTS.style, hour12: DEFAULTS.hour12, showSeconds: DEFAULTS.showSeconds,
   clockFont: DEFAULTS.clockFont, clockColor: DEFAULTS.clockColor, clockPos: DEFAULTS.clockPos,
   searchPos: DEFAULTS.searchPos, dockPos: DEFAULTS.dockPos, layoutCustom: DEFAULTS.layoutCustom,
   wallpaperFolderMode: DEFAULTS.wallpaperFolderMode, wallpaperFolderInterval: DEFAULTS.wallpaperFolderInterval,

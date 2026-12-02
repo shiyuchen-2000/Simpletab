@@ -81,7 +81,7 @@ html[data-style="glass"][data-theme="dark"] .search-bar {
     linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 55%),
     linear-gradient(var(--search-tint), var(--search-tint)),
     var(--search-glass);
-  border-color: rgba(255,255,255,.3);
+  border-color: transparent;
 }
 html[data-style="glass"][data-theme="dark"] .search-bar:hover:not(.no-expand) {
   --search-glass: rgba(6,16,22, calc(var(--search-alpha) * .28 + .03));
@@ -104,7 +104,7 @@ html[data-style="glass"] .search-bar:hover {
   border-color: rgba(13,43,46,.42);
 }
 html[data-style="glass"][data-theme="dark"] .search-bar:hover {
-  border-color: rgba(255,255,255,.5);
+  border-color: rgba(var(--accent-rgb), .5);
 }
 
 /* 首屏入场：材质（SVG 折射）就绪前，搜索框水平收起且不可交互。

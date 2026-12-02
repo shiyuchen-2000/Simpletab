@@ -10,6 +10,7 @@ export * from './persistence'
 export * from './theme'
 export * from './themeTransition'
 export * from './styleTransition'
+export * from './localeTransition'
 export * from './layout'
 export * from './clock'
 export * from './fonts'
@@ -24,6 +25,7 @@ export * from './bootCache'
 export * from './wallpaperThumb'
 export * from './reset'
 
-// 纯副作用模块（无导出）：材质与质感微调 / 动画维度 dataset / 文档语言标记
+// 纯副作用模块（无导出）：材质与质感微调 / 动画维度 dataset / 文档语言标记 / 磁贴标题气泡
 import './tune'
 import './locale'
+import './tileTitleTip'

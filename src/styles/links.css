@@ -107,6 +107,78 @@ body.links-leaving #linksSection .tile:nth-child(12){animation-delay:.275s;}
   transform:translateZ(0);
   transition:transform .28s var(--ease), background .28s, border-color .28s;
 }
+/* 毛玻璃 / Fluent：磁贴改为正方形，标题保持单行（超长时悬停磁贴弹出气泡看全称）。
+   方块内空间 = 内边距 + 图标 + 图标-文字间距 + 单行标题 + 边框；
+   图标与间距按磁贴宽度设上限，保证三档密度与自定义大图标都放得进；
+   min-height:0 覆盖 flex item 的内容最小高度，避免方块被顶成竖矩形 */
+[data-style="glass"] .tile,
+[data-style="fluent"] .tile{
+  --tile-ico-fit: min(var(--tile-ico,46px), calc(var(--tile-w,106px) * .45));
+  aspect-ratio:1 / 1;
+  min-height:0;
+  padding:14px 10px 10px;
+  gap:min(var(--tile-gap-in,12px), calc(var(--tile-w,106px) * .07));
+  justify-content:center;
+}
+[data-style="glass"] .tile .t-ico,
+[data-style="fluent"] .tile .t-ico{
+  width:var(--tile-ico-fit);
+  height:var(--tile-ico-fit);
+  font-size:calc(var(--tile-ico-fit) * .46);
+}
+[data-style="glass"] .folder-tile .f-grid,
+[data-style="fluent"] .folder-tile .f-grid{
+  width:var(--tile-ico-fit);
+  height:var(--tile-ico-fit);
+}
+[data-style="glass"] .tile .t-name,
+[data-style="fluent"] .tile .t-name{
+  font-size:13px;
+  line-height:16px;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+/* 文件夹面板内磁贴固定 96px（overlay.css 有独立的宽度/内边距，且在 links.css 之后加载，
+   这里用更高特异性覆盖，保证图标+单行标题放得进） */
+[data-style="glass"] .fp-grid .tile,
+[data-style="fluent"] .fp-grid .tile{
+  --tile-ico-fit: min(var(--tile-ico,46px), 40px);
+  padding:10px 6px 4px;
+}
+[data-style="glass"] .fp-grid .tile .t-ico,
+[data-style="fluent"] .fp-grid .tile .t-ico{
+  width:var(--tile-ico-fit);
+  height:var(--tile-ico-fit);
+  font-size:calc(var(--tile-ico-fit) * .46);
+}
+/* 文字悬浮/隐藏模式原本用 min-height 对齐磁贴高度；正方形由 aspect-ratio 决定，
+   这些 min-height 会把方块顶高（窄屏/大图标时变竖长），此处归零。
+   带 html 前缀保证压过后面的 tile-text-hover/none 规则 */
+html[data-style="glass"] body.tile-text-hover .tile:not(.add),
+html[data-style="glass"] body.tile-text-none .tile:not(.add),
+html[data-style="fluent"] body.tile-text-hover .tile:not(.add),
+html[data-style="fluent"] body.tile-text-none .tile:not(.add),
+html[data-style="glass"] .tile.add,
+html[data-style="fluent"] .tile.add{min-height:0;}
+/* 窄屏（≤640px）磁贴 88px：同步收内边距、间距与标题，避免内容撑出方块 */
+@media (max-width:640px){
+  [data-style="glass"] .tile,
+  [data-style="fluent"] .tile{padding:8px 6px;gap:6px;}
+  [data-style="glass"] .tile .t-name,
+  [data-style="fluent"] .tile .t-name{font-size:12px;line-height:14px;}
+}
+/* 超长标题悬停气泡：只对单行被截断的标题显示，由 store/tileTitleTip.js 控制显隐与定位 */
+.tile-title-tip{
+  position:fixed;z-index:1000;max-width:min(280px,70vw);
+  padding:.42rem .66rem;border-radius:10px;
+  background:var(--glass-modal);border:1px solid var(--glass-border);
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 10px 30px rgba(0,0,0,.32);
+  color:var(--text);font-size:12px;line-height:1.45;
+  white-space:normal;word-break:break-word;
+  pointer-events:none;opacity:0;transition:opacity .14s ease;
+}
+.tile-title-tip.show{opacity:1;}
 /* 毛玻璃放静态伪元素，不随 transform 动画，避免 Chromium backdrop-filter 采样残留导致相邻磁贴花屏 */
 .tile::before{
   /* inset:-1px 扩展到 border box：宿主有 1px 边框，避免背景与边框间出现月牙缝隙 */

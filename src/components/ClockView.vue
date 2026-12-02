@@ -18,7 +18,7 @@ const dateStyle = computed(() => ({ color: state.dateColor || '' }))
 </script>
 
 <template>
-  <div class="clock-time" :class="{ blink: state.blink }" :style="timeStyle">
+  <div class="clock-time" :style="timeStyle">
     <span>{{ parts.h }}</span><span class="colon">:</span><span>{{ parts.m }}</span>
     <span class="clock-ampm">{{ state.hour12 ? parts.am : '' }}</span>
     <span v-if="state.showSeconds"><span class="colon">:</span><span>{{ parts.s }}</span></span>

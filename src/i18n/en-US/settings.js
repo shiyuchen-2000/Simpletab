@@ -84,8 +84,6 @@ export default {
   'settings.rows.hour.desc': '12-hour / 24-hour',
   'settings.rows.sec.title': 'Show seconds',
   'settings.rows.sec.desc': 'Show seconds after the time',
-  'settings.rows.blink.title': 'Blink separators',
-  'settings.rows.blink.desc': 'Make the colon blink every second',
   'settings.rows.clockColor.title': 'Time color',
   'settings.rows.clockColor.desc': 'Custom color for the clock text',
   'settings.rows.date.title': 'Show date',

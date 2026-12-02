@@ -11,7 +11,7 @@ export const PRESET_FIELDS = [
   'theme', 'style', 'accentColor', 'glassStrength', 'glassShine', 'cardRadius', 'tileDensity',
   'searchRadius', 'searchWidth', 'searchOpacity', 'searchSwap', 'dockOpacity', 'iconShape', 'iconSize', 'iconGlow', 'tileHoverLift', 'dockHoverLift',
   'tileText', 'searchAnim', 'tileEnter', 'folderAnim', 'hour12', 'clockPos', 'clockColor', 'dateColor',
-  'dateFormat', 'showDate', 'showSeconds', 'blink', 'clockFont', 'wallpaperVignette', 'motionOff', 'dockEnabled', 'dockCount', 'linkOpenIn'
+  'dateFormat', 'showDate', 'showSeconds', 'clockFont', 'wallpaperVignette', 'motionOff', 'dockEnabled', 'dockCount', 'linkOpenIn'
 ]
 /* 保存当前设置快照为自定义预设（name/desc 可空，渲染时回退默认） */
 export function saveCurrentAsPreset(name = '', desc = '') {

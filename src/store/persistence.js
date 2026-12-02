@@ -166,7 +166,6 @@ export function applySaved(saved) {
     style: saved.style ?? state.style,
     hour12: saved.hour12 ?? state.hour12,
     showSeconds: saved.showSeconds ?? state.showSeconds,
-    blink: saved.blink ?? state.blink,
     clockFont: saved.clockFont ?? state.clockFont,
     clockColor: saved.clockColor ?? state.clockColor,
     clockPos: saved.clockPos ?? state.clockPos, searchPos: saved.searchPos ?? state.searchPos, dockPos: saved.dockPos ?? state.dockPos, layoutCustom: saved.layoutCustom ?? state.layoutCustom,
@@ -230,7 +229,7 @@ export async function restoreFromSync() {
 let saveTimer = null
 function buildSnapshot() {
   return {
-    theme: state.theme, style: state.style, hour12: state.hour12, showSeconds: state.showSeconds, blink: state.blink,
+    theme: state.theme, style: state.style, hour12: state.hour12, showSeconds: state.showSeconds,
     clockFont: state.clockFont, clockColor: state.clockColor, clockPos: state.clockPos, searchPos: state.searchPos, dockPos: state.dockPos, layoutCustom: state.layoutCustom,
     wallpaperFolderMode: state.wallpaperFolderMode, wallpaperFolderInterval: state.wallpaperFolderInterval,
     wallpaperFolderIndex: state.wallpaperFolderIndex, wallpaperFolderCount: state.wallpaperFolderCount,

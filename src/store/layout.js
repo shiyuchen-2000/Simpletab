@@ -7,17 +7,19 @@ import { watchEffect } from 'vue'
 import { state } from './state'
 import { save } from './persistence'
 
-/* 九宫格预设：x/y 为元素中心（百分比），覆盖上下左右与四角 */
+/* 九宫格预设：x/y 为元素中心（百分比），覆盖上下左右与四角。
+   同一行共用一条 y 基线（上 14 / 中 44 / 下 88），左右格向中列对齐，
+   避免时钟与搜索框同行时高度不齐；同一格放多个元素时走 STEP 纵向错开 */
 const LAYOUT_POS = {
-  'top-left':     { x: 24, y: 20 },
+  'top-left':     { x: 24, y: 14 },
   top:            { x: 50, y: 14 },
-  'top-right':    { x: 76, y: 20 },
-  left:           { x: 22, y: 50 },
+  'top-right':    { x: 76, y: 14 },
+  left:           { x: 22, y: 44 },
   mid:            { x: 50, y: 44 },
-  right:          { x: 78, y: 50 },
-  'bottom-left':  { x: 24, y: 82 },
+  right:          { x: 78, y: 44 },
+  'bottom-left':  { x: 24, y: 88 },
   bottom:         { x: 50, y: 88 },
-  'bottom-right': { x: 76, y: 82 }
+  'bottom-right': { x: 76, y: 88 }
 }
 /* 错开方向：顶部行向下排、底部行向上排、中间行（左/中/右）以预设点对称排 */
 const TOP_ROW = new Set(['top-left', 'top', 'top-right'])

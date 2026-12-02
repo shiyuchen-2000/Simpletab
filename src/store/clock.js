@@ -138,44 +138,72 @@ function hslToRgb(h, s, l) {
   else [r, g, b] = [c, 0, x]
   return '#' + [r, g, b].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join('')
 }
-/* 从壁纸提取主色 / 次色 / 平均色（按色相分桶取像素最多的两簇，跳过灰暗色） */
+/* 从壁纸提取主色 / 次色 / 平均亮度：
+   64×64 采样，跳过灰/近黑/近白像素，按 15° 色相分 24 桶；
+   桶得分 = 像素数 × (0.3 + 平均饱和度)，让大面积且鲜艳的颜色胜出；
+   次色与主色色相距离不足 30° 时顺延，保证时间/日期颜色有层次。 */
 function sampleWallpaperPalette(src) {
   return new Promise(res => {
     const img = new Image()
     img.onload = () => {
-      const c = document.createElement('canvas'); c.width = 40; c.height = 40
-      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 40, 40)
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64
+      const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, 64, 64)
       try {
-        const d = ctx.getImageData(0, 0, 40, 40).data
-        const buckets = {}, avg = [0, 0, 0]
-        let n = 0
+        const d = ctx.getImageData(0, 0, 64, 64).data
+        const buckets = {}
+        let lumSum = 0, lumN = 0
         for (let i = 0; i < d.length; i += 4) {
           const r = d[i], g = d[i + 1], b = d[i + 2]
-          avg[0] += r; avg[1] += g; avg[2] += b; n++
-          const [h, s] = rgbToHsl(r, g, b)
-          if (s < 0.2) continue
-          const idx = Math.floor(h / 30) % 12
-          const bk = buckets[idx] || (buckets[idx] = { r: 0, g: 0, b: 0, n: 0 })
-          bk.r += r; bk.g += g; bk.b += b; bk.n++
+          /* 背景明暗：全部像素等权累计感知亮度（含灰暗像素），用于决定文字深浅 */
+          lumSum += 0.2126 * r + 0.7152 * g + 0.0722 * b
+          lumN++
+          const [h, s, l] = rgbToHsl(r, g, b)
+          if (s < 0.15 || l < 0.06 || l > 0.94) continue
+          const idx = Math.floor(h / 15) % 24
+          const bk = buckets[idx] || (buckets[idx] = { r: 0, g: 0, b: 0, n: 0, s: 0 })
+          bk.r += r; bk.g += g; bk.b += b; bk.n++; bk.s += s
         }
-        const keys = Object.keys(buckets).sort((a, b) => buckets[b].n - buckets[a].n)
+        const keys = Object.keys(buckets)
         const mk = k => buckets[k] ? [Math.round(buckets[k].r / buckets[k].n), Math.round(buckets[k].g / buckets[k].n), Math.round(buckets[k].b / buckets[k].n)] : null
-        res({ dominant: mk(keys[0]), secondary: mk(keys[1]), average: [Math.round(avg[0] / n), Math.round(avg[1] / n), Math.round(avg[2] / n)] })
+        const score = k => buckets[k].n * (0.3 + buckets[k].s / buckets[k].n)
+        keys.sort((a, b) => score(b) - score(a))
+        const dominant = mk(keys[0]) || null
+        let secondary = null
+        if (dominant) {
+          const dh = rgbToHsl(dominant[0], dominant[1], dominant[2])[0]
+          for (const k of keys.slice(1)) {
+            const col = mk(k)
+            const h = rgbToHsl(col[0], col[1], col[2])[0]
+            let dist = Math.abs(h - dh)
+            if (dist > 180) dist = 360 - dist
+            if (dist >= 30) { secondary = col; break }
+          }
+        }
+        res({ dominant, secondary, tone: lumN ? lumSum / lumN / 255 : 0.5 })
       } catch (e) { res(null) }
     }
     img.onerror = () => res(null)
     img.src = src
   })
 }
-/* 时间取主色、日期取次色：保留色相/饱和度，仅把亮度调到目标区间（亮壁纸→深色文字，暗壁纸→亮色文字），保证可读且颜色鲜明 */
+/* 时间取主色、日期取次色：保留色相，饱和度温和收敛，亮度由壁纸整体明暗驱动（暗背景→浅字，亮背景→深字），
+   并保证与背景至少 0.4 的亮度差，避免颜色生硬或对比不足 */
 export async function autoFitClockColors() {
   let pal = null
   if (state.wallpaper && state.wallpaperType !== 'video') pal = await sampleWallpaperPalette(state.wallpaper)
   const fallback = resolvedTheme.value === 'dark' ? '#f2fdfb' : '#0d2b2e'
   if (!pal || !pal.dominant) { state.clockColor = fallback; state.dateColor = fallback; save(); return }
+  const tone = pal.tone
+  const lightText = tone < 0.5
   const toColor = c => {
-    const [h, s, l] = rgbToHsl(c[0], c[1], c[2])
-    return hslToRgb(h, Math.max(0.25, s), l > 0.55 ? 0.32 : 0.78)
+    const [h, s] = rgbToHsl(c[0], c[1], c[2])
+    const sat = Math.min(0.6, Math.max(0.3, s))
+    /* 目标亮度随背景明暗平滑推离：越暗的背景字越亮、越亮的背景字越深 */
+    let target = lightText ? 0.78 + (0.5 - tone) * 0.22 : 0.30 - (tone - 0.5) * 0.22
+    target = Math.min(0.9, Math.max(0.12, target))
+    /* 对比度护栏：与背景亮度差不足 0.4 时向远离背景的方向补足 */
+    if (Math.abs(target - tone) < 0.4) target = lightText ? Math.min(0.92, tone + 0.45) : Math.max(0.08, tone - 0.45)
+    return hslToRgb(h, sat, target)
   }
   state.clockColor = toColor(pal.dominant)
   state.dateColor = pal.secondary ? toColor(pal.secondary) : state.clockColor

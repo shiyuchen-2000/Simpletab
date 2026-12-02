@@ -84,8 +84,6 @@ export default {
   'settings.rows.hour.desc': '12 小时 / 24 小时',
   'settings.rows.sec.title': '显示秒',
   'settings.rows.sec.desc': '在时间后显示秒数',
-  'settings.rows.blink.title': '分隔符闪烁',
-  'settings.rows.blink.desc': '时间冒号每秒闪烁',
   'settings.rows.clockColor.title': '时间颜色',
   'settings.rows.clockColor.desc': '自定义时钟文字颜色',
   'settings.rows.date.title': '显示日期',

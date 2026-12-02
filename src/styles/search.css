@@ -44,7 +44,8 @@
   padding:0 .6rem 0 1.2rem;
   border-radius:var(--search-radius,999px);
   background:var(--search-bg);
-  border:1px solid var(--glass-border);
+  /* 透明描边保留 1px 占位；外圈白色描边由各主题/风格显式去掉 */
+  border:1px solid transparent;
   box-shadow:0 12px 38px rgba(0,30,34,.26);
   transition:width .55s var(--ease), transform .45s var(--ease), background .45s var(--ease), border-color .45s var(--ease), box-shadow .45s;
   cursor:text;

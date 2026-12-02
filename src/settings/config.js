@@ -51,12 +51,11 @@ export const GROUPS = [
     rows: [
       { id: 'hour', titleKey: 'settings.rows.hour.title', descKey: 'settings.rows.hour.desc', keywords: ['时间格式', '12小时', '24小时', 'hour', 'format', '12-hour', '24-hour'] },
       { id: 'sec', titleKey: 'settings.rows.sec.title', descKey: 'settings.rows.sec.desc', keywords: ['显示秒', '秒', 'second', 'seconds'] },
-      { id: 'blink', titleKey: 'settings.rows.blink.title', descKey: 'settings.rows.blink.desc', keywords: ['分隔符', '闪烁', '冒号', 'blink', 'colon'] },
       { id: 'clockColor', titleKey: 'settings.rows.clockColor.title', descKey: 'settings.rows.clockColor.desc', keywords: ['时间颜色', '颜色', 'color', 'clock'] },
-      { id: 'date', titleKey: 'settings.rows.date.title', descKey: 'settings.rows.date.desc', keywords: ['显示日期', '日期', 'date'] },
-      { id: 'dateFmt', titleKey: 'settings.rows.dateFmt.title', descKey: 'settings.rows.dateFmt.desc', keywords: ['日期格式', '格式', 'date', 'format'] },
       { id: 'dateColor', titleKey: 'settings.rows.dateColor.title', descKey: 'settings.rows.dateColor.desc', keywords: ['日期颜色', '颜色', 'color', 'date'] },
       { id: 'autoColor', titleKey: 'settings.rows.autoColor.title', descKey: 'settings.rows.autoColor.desc', keywords: ['自动适配', '壁纸', '颜色', '主色', 'auto', 'color', 'wallpaper'] },
+      { id: 'date', titleKey: 'settings.rows.date.title', descKey: 'settings.rows.date.desc', keywords: ['显示日期', '日期', 'date'] },
+      { id: 'dateFmt', titleKey: 'settings.rows.dateFmt.title', descKey: 'settings.rows.dateFmt.desc', keywords: ['日期格式', '格式', 'date', 'format'] },
       { id: 'font', titleKey: 'settings.rows.font.title', descKey: 'settings.rows.font.desc', keywords: ['时钟字体', '字体', 'font', 'clock'] }
     ]
   },
@@ -142,7 +141,7 @@ export const openInOptions = [['new', 'settings.options.openIn.new'], ['self', '
 export const localeOptions = [['zh-CN', 'settings.options.locale.zh'], ['en-US', 'settings.options.locale.en']]
 
 /* 开关行字段映射（state 里的布尔字段名） */
-export const toggleField = { sec: 'showSeconds', blink: 'blink', date: 'showDate', dock: 'dockEnabled', vignette: 'wallpaperVignette', glassShine: 'glassShine', autoColor: 'autoColor', searchSwap: 'searchSwap', searchSuggest: 'searchSuggest', dockName: 'dockName', motion: 'motionOff' }
+export const toggleField = { sec: 'showSeconds', date: 'showDate', dock: 'dockEnabled', vignette: 'wallpaperVignette', glassShine: 'glassShine', autoColor: 'autoColor', searchSwap: 'searchSwap', searchSuggest: 'searchSuggest', dockName: 'dockName', motion: 'motionOff' }
 /* 材质类设置项：在 Fluent / 无界下按需置灰。
    Fluent：全部固定为 Fluent 规范值（CSS [data-style="fluent"] 覆盖）；置灰不可调。
    无界：仅去卡片化相关项固定；搜索框保持玻璃背景，其透明度 / 圆角仍可调 */

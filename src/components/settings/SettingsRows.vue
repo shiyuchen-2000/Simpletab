@@ -75,18 +75,22 @@ function setOpenIn(v) { state.linkOpenIn = v; save() }
 function setHour(v) { state.hour12 = v === '12'; save() }
 /* 自动适配开关：开启立即重算并锁定手动调色；关闭恢复主题默认色 */
 const colorAutoFixed = r => state.autoColor && (r.id === 'clockColor' || r.id === 'dateColor')
-/* 切换位置预设：清除对应元素的自定义坐标（保留大小/宽度），使预设立即生效 */
-function clearCustomPos(kind) {
+/* 切换位置预设：九宫格是自动排布入口，清除所有元素的手动坐标（保留时钟自定义大小），
+   避免残留的自定义坐标绕开「同一位置自动错开」 */
+function clearCustomPos() {
   const c = state.layoutCustom
-  if (!c || !c[kind]) return
-  delete c[kind].x
-  delete c[kind].y
-  if (!Object.keys(c[kind]).length) delete c[kind]
+  if (!c) return
+  for (const k of ['clock', 'search', 'dock']) {
+    if (!c[k]) continue
+    delete c[k].x
+    delete c[k].y
+    if (!Object.keys(c[k]).length) delete c[k]
+  }
   if (!Object.keys(c).length) state.layoutCustom = null
 }
-function setClockPos(v) { state.clockPos = v; clearCustomPos('clock'); save() }
-function setSearchPos(v) { state.searchPos = v; clearCustomPos('search'); save() }
-function setDockPos(v) { state.dockPos = v; clearCustomPos('dock'); save() }
+function setClockPos(v) { state.clockPos = v; clearCustomPos(); save() }
+function setSearchPos(v) { state.searchPos = v; clearCustomPos(); save() }
+function setDockPos(v) { state.dockPos = v; clearCustomPos(); save() }
 function setTheme(v, e) { setThemeWithReveal(v, e) }
 function setStyle(v, e) { setStyleWithReveal(v, e) }
 function setDateFormat(v) { state.dateFormat = v; save() }

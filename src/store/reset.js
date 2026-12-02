@@ -16,7 +16,7 @@ export function resetSettings() {
   stopWallpaperRotate()
   Object.assign(state, {
     theme: DEFAULT_SETTINGS.theme, style: DEFAULT_SETTINGS.style, hour12: DEFAULT_SETTINGS.hour12,
-    showSeconds: DEFAULT_SETTINGS.showSeconds, blink: DEFAULT_SETTINGS.blink,
+    showSeconds: DEFAULT_SETTINGS.showSeconds,
     clockFont: DEFAULT_SETTINGS.clockFont, clockColor: DEFAULT_SETTINGS.clockColor,
     clockPos: DEFAULT_SETTINGS.clockPos, searchPos: DEFAULT_SETTINGS.searchPos, dockPos: DEFAULT_SETTINGS.dockPos, layoutCustom: DEFAULT_SETTINGS.layoutCustom,
     wallpaperFolderMode: DEFAULT_SETTINGS.wallpaperFolderMode, wallpaperFolderInterval: DEFAULT_SETTINGS.wallpaperFolderInterval,
