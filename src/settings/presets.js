@@ -13,7 +13,7 @@ export const PRESETS = [
     id: 'minimal', nameKey: 'presets.items.minimal.name', descKey: 'presets.items.minimal.desc',
     settings: {
       theme: 'dark', style: 'borderless', accentColor: null,
-      glassStrength: null, glassShine: false, cardRadius: 10,
+      glassStrength: null, cardRadius: 10,
       tileDensity: 'compact', searchWidth: 400, searchRadius: 14, searchOpacity: 0.9, dockOpacity: 0.9,
       iconShape: 'rounded', iconSize: 44, iconGlow: 0, tileHoverLift: 0, dockHoverLift: 0, tileText: 'always',
       searchAnim: 'none', tileEnter: 'fade', folderAnim: 'normal',
@@ -24,7 +24,7 @@ export const PRESETS = [
     id: 'glass-light', nameKey: 'presets.items.glassLight.name', descKey: 'presets.items.glassLight.desc',
     settings: {
       theme: 'light', style: 'glass', accentColor: null,
-      glassStrength: 0.5, glassShine: true, cardRadius: 24,
+      glassStrength: 0.5, cardRadius: 24,
       tileDensity: 'comfort', searchWidth: 420, searchRadius: 29, searchOpacity: 0.75, dockOpacity: 0.68,
       iconShape: 'rounded', iconSize: null, iconGlow: 50, tileHoverLift: 5, dockHoverLift: 6, tileText: 'always',
       searchAnim: 'sink', tileEnter: 'drop', folderAnim: 'normal',
@@ -35,7 +35,7 @@ export const PRESETS = [
     id: 'glass-dark', nameKey: 'presets.items.glassDark.name', descKey: 'presets.items.glassDark.desc',
     settings: {
       theme: 'dark', style: 'glass', accentColor: null,
-      glassStrength: 0.45, glassShine: true, cardRadius: 24,
+      glassStrength: 0.45, cardRadius: 24,
       tileDensity: 'comfort', searchWidth: 420, searchRadius: 29, searchOpacity: 0.75, dockOpacity: 0.65,
       iconShape: 'rounded', iconSize: null, iconGlow: 60, tileHoverLift: 6, dockHoverLift: 6, tileText: 'always',
       searchAnim: 'sink', tileEnter: 'drop', folderAnim: 'flip',
@@ -46,7 +46,7 @@ export const PRESETS = [
     id: 'fluent-light', nameKey: 'presets.items.fluentLight.name', descKey: 'presets.items.fluentLight.desc',
     settings: {
       theme: 'light', style: 'fluent', accentColor: null,
-      glassStrength: null, glassShine: true, cardRadius: null,
+      glassStrength: null, cardRadius: null,
       tileDensity: 'comfort', searchWidth: 440, searchRadius: null, searchOpacity: 0.82, dockOpacity: 0.72,
       iconShape: 'rounded', iconSize: null, iconGlow: 40, tileHoverLift: 4, dockHoverLift: 4, tileText: 'always',
       searchAnim: 'lift', tileEnter: 'fade', folderAnim: 'normal',
@@ -57,7 +57,7 @@ export const PRESETS = [
     id: 'fluent-dark', nameKey: 'presets.items.fluentDark.name', descKey: 'presets.items.fluentDark.desc',
     settings: {
       theme: 'dark', style: 'fluent', accentColor: null,
-      glassStrength: null, glassShine: true, cardRadius: null,
+      glassStrength: null, cardRadius: null,
       tileDensity: 'comfort', searchWidth: 440, searchRadius: null, searchOpacity: 0.82, dockOpacity: 0.72,
       iconShape: 'rounded', iconSize: null, iconGlow: 40, tileHoverLift: 4, dockHoverLift: 4, tileText: 'always',
       searchAnim: 'lift', tileEnter: 'fade', folderAnim: 'normal',
@@ -68,7 +68,7 @@ export const PRESETS = [
     id: 'borderless', nameKey: 'presets.items.borderless.name', descKey: 'presets.items.borderless.desc',
     settings: {
       theme: 'light', style: 'borderless', accentColor: null,
-      glassStrength: null, glassShine: false, cardRadius: 14,
+      glassStrength: null, cardRadius: 14,
       tileDensity: 'comfort', searchWidth: 400, searchRadius: 22, searchOpacity: 0.8, dockOpacity: 0.8,
       iconShape: 'squircle', iconSize: null, iconGlow: 30, tileHoverLift: 4, dockHoverLift: 4, tileText: 'always',
       searchAnim: 'lift', tileEnter: 'fade', folderAnim: 'normal',

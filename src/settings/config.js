@@ -10,7 +10,8 @@ export const GROUPS = [
   {
     labelKey: 'settings.groups.general',
     rows: [
-      { id: 'lang', titleKey: 'settings.rows.lang.title', descKey: 'settings.rows.lang.desc', keywords: ['语言', 'language', 'locale', '中文', 'english'] }
+      { id: 'lang', titleKey: 'settings.rows.lang.title', descKey: 'settings.rows.lang.desc', keywords: ['语言', 'language', 'locale', '中文', 'english'] },
+      { id: 'openIn', titleKey: 'settings.rows.openIn.title', descKey: 'settings.rows.openIn.desc', keywords: ['打开方式', '新标签页', '当前页', '新开', 'open', 'tab'] }
     ]
   },
   {
@@ -34,16 +35,8 @@ export const GROUPS = [
       { id: 'theme', titleKey: 'settings.rows.theme.title', descKey: 'settings.rows.theme.desc', keywords: ['外观', '主题', '亮色', '黑暗', 'theme', 'light', 'dark'] },
       { id: 'style', titleKey: 'settings.rows.style.title', descKey: 'settings.rows.style.desc', keywords: ['风格', '毛玻璃', 'Fluent', '设计', '微软', 'style', 'glass', 'fluent', 'borderless'] },
       { id: 'accentColor', titleKey: 'settings.rows.accentColor.title', descKey: 'settings.rows.accentColor.desc', keywords: ['主题色', '强调色', '自定义颜色', '颜色', 'accent', 'color'] },
-      { id: 'vignette', titleKey: 'settings.rows.vignette.title', descKey: 'settings.rows.vignette.desc', keywords: ['壁纸暗角', '暗角', '晕影', '压暗', 'vignette', 'wallpaper'] }
-    ]
-  },
-  {
-    labelKey: 'settings.groups.material',
-    rows: [
-      { id: 'glass', titleKey: 'settings.rows.glass.title', descKey: 'settings.rows.glass.desc', keywords: ['毛玻璃', '强度', '透明', 'glass', 'blur', 'opacity'] },
-      { id: 'glassShine', titleKey: 'settings.rows.glassShine.title', descKey: 'settings.rows.glassShine.desc', keywords: ['玻璃高光', '高光', '反光', 'shine', 'highlight'] },
-      { id: 'radius', titleKey: 'settings.rows.radius.title', descKey: 'settings.rows.radius.desc', keywords: ['圆角', 'radius', '卡片', 'corner'] },
-      { id: 'motion', titleKey: 'settings.rows.motion.title', descKey: 'settings.rows.motion.desc', warnKey: 'settings.rows.motion.warn', keywords: ['关闭动效', '动效', '动画', '性能', '低配', '省电', 'motion', 'performance', 'reduce', 'low-end'] }
+      { id: 'vignette', titleKey: 'settings.rows.vignette.title', descKey: 'settings.rows.vignette.desc', keywords: ['壁纸暗角', '暗角', '晕影', '压暗', 'vignette', 'wallpaper'] },
+      { id: 'glass', titleKey: 'settings.rows.glass.title', descKey: 'settings.rows.glass.desc', keywords: ['毛玻璃', '强度', '透明', 'glass', 'blur', 'opacity'] }
     ]
   },
   {
@@ -60,17 +53,30 @@ export const GROUPS = [
     ]
   },
   {
+    labelKey: 'settings.groups.icons',
+    rows: [
+      { id: 'iconShape', titleKey: 'settings.rows.iconShape.title', descKey: 'settings.rows.iconShape.desc', keywords: ['图标形状', '形状', '方形', '圆形', '半圆角', '圆角', 'icon', 'shape'] },
+      { id: 'iconSize', titleKey: 'settings.rows.iconSize.title', descKey: 'settings.rows.iconSize.desc', keywords: ['图标尺寸', '图标大小', '大小', '尺寸', 'icon', 'size'] },
+      { id: 'radius', titleKey: 'settings.rows.radius.title', descKey: 'settings.rows.radius.desc', keywords: ['圆角', 'radius', '卡片', 'corner'] },
+      { id: 'iconGlow', titleKey: 'settings.rows.iconGlow.title', descKey: 'settings.rows.iconGlow.desc', keywords: ['图标光晕', '光晕', '阴影', '发光', 'glow', 'shadow'] }
+    ]
+  },
+  {
     labelKey: 'settings.groups.tiles',
     rows: [
       { id: 'density', titleKey: 'settings.rows.density.title', descKey: 'settings.rows.density.desc', keywords: ['密度', '间距', '紧凑', '宽松', 'density', 'spacing'] },
-      { id: 'iconShape', titleKey: 'settings.rows.iconShape.title', descKey: 'settings.rows.iconShape.desc', keywords: ['图标形状', '形状', '方形', '圆形', '半圆角', '圆角', 'icon', 'shape'] },
-      { id: 'iconSize', titleKey: 'settings.rows.iconSize.title', descKey: 'settings.rows.iconSize.desc', keywords: ['图标尺寸', '图标大小', '大小', '尺寸', 'icon', 'size'] },
-      { id: 'iconGlow', titleKey: 'settings.rows.iconGlow.title', descKey: 'settings.rows.iconGlow.desc', keywords: ['图标光晕', '光晕', '阴影', '发光', 'glow', 'shadow'] },
-      { id: 'tileText', titleKey: 'settings.rows.tileText.title', descKey: 'settings.rows.tileText.desc', keywords: ['磁贴名称', '名称', '文字', '隐藏', 'label', 'text'] },
+      { id: 'tileText', titleKey: 'settings.rows.tileText.title', descKey: 'settings.rows.tileText.desc', keywords: ['磁贴名称', '名称', '文字', '隐藏', 'label', 'text'] }
+    ]
+  },
+  {
+    labelKey: 'settings.groups.motion',
+    rows: [
+      { id: 'motion', titleKey: 'settings.rows.motion.title', descKey: 'settings.rows.motion.desc', warnKey: 'settings.rows.motion.warn', keywords: ['关闭动效', '动效', '动画', '性能', '低配', '省电', 'motion', 'performance', 'reduce', 'low-end'] },
       { id: 'tileHover', titleKey: 'settings.rows.tileHover.title', descKey: 'settings.rows.tileHover.desc', keywords: ['悬浮动效', '悬浮', '上浮', 'hover', 'lift', 'motion'] },
-      { id: 'openIn', titleKey: 'settings.rows.openIn.title', descKey: 'settings.rows.openIn.desc', keywords: ['打开方式', '新标签页', '当前页', '新开', 'open', 'tab'] },
       { id: 'tileEnter', titleKey: 'settings.rows.tileEnter.title', descKey: 'settings.rows.tileEnter.desc', keywords: ['磁贴入场', '入场', '动画', '落位', '淡入', 'enter', 'animation'] },
-      { id: 'folderAnim', titleKey: 'settings.rows.folderAnim.title', descKey: 'settings.rows.folderAnim.desc', keywords: ['文件夹', '展开', '动画', '翻转', '缩放', 'folder', 'animation'] }
+      { id: 'folderAnim', titleKey: 'settings.rows.folderAnim.title', descKey: 'settings.rows.folderAnim.desc', keywords: ['文件夹', '展开', '动画', '翻转', '缩放', 'folder', 'animation'] },
+      { id: 'searchAnim', titleKey: 'settings.rows.searchAnim.title', descKey: 'settings.rows.searchAnim.desc', keywords: ['搜索框动画', '动画', '3D', '沉入', '浮升', '动效', 'search', 'animation'] },
+      { id: 'dockHover', titleKey: 'settings.rows.dockHover.title', descKey: 'settings.rows.dockHover.desc', keywords: ['悬浮幅度', '悬浮', '浮起', '拓展坞', 'dock', 'hover', 'lift'] }
     ]
   },
   {
@@ -79,7 +85,6 @@ export const GROUPS = [
       { id: 'searchWidth', titleKey: 'settings.rows.searchWidth.title', descKey: 'settings.rows.searchWidth.desc', keywords: ['搜索宽度', '搜索框', '宽度', '宽', 'width', 'search'] },
       { id: 'searchOpacity', titleKey: 'settings.rows.searchOpacity.title', descKey: 'settings.rows.searchOpacity.desc', keywords: ['搜索框透明度', '搜索框', '透明度', 'search', 'opacity'] },
       { id: 'searchRadius', titleKey: 'settings.rows.searchRadius.title', descKey: 'settings.rows.searchRadius.desc', keywords: ['搜索框圆角', '搜索框', '圆角', 'radius', 'search'] },
-      { id: 'searchAnim', titleKey: 'settings.rows.searchAnim.title', descKey: 'settings.rows.searchAnim.desc', keywords: ['搜索框动画', '动画', '3D', '沉入', '浮升', '动效', 'search', 'animation'] },
       { id: 'searchSwap', titleKey: 'settings.rows.searchSwap.title', descKey: 'settings.rows.searchSwap.desc', keywords: ['交换位置', '搜索引擎', '图标', '位置', 'swap', 'search'] },
       { id: 'searchSuggest', titleKey: 'settings.rows.searchSuggest.title', descKey: 'settings.rows.searchSuggest.desc', keywords: ['链接联想', '联想', '搜索', '标题', '建议', 'suggest', 'link'] }
     ]
@@ -90,7 +95,6 @@ export const GROUPS = [
       { id: 'dock', titleKey: 'settings.rows.dock.title', descKey: 'settings.rows.dock.desc', keywords: ['显示拓展坞', '拓展坞', 'dock'] },
       { id: 'dockCount', titleKey: 'settings.rows.dockCount.title', descKey: 'settings.rows.dockCount.desc', keywords: ['图标数量', '拓展坞', '数量', 'dock', 'count'] },
       { id: 'dockOpacity', titleKey: 'settings.rows.dockOpacity.title', descKey: 'settings.rows.dockOpacity.desc', keywords: ['拓展坞透明度', '拓展坞', '透明度', 'dock', 'opacity'] },
-      { id: 'dockHover', titleKey: 'settings.rows.dockHover.title', descKey: 'settings.rows.dockHover.desc', keywords: ['悬浮幅度', '悬浮', '浮起', '拓展坞', 'dock', 'hover', 'lift'] },
       { id: 'dockName', titleKey: 'settings.rows.dockName.title', descKey: 'settings.rows.dockName.desc', keywords: ['悬浮名称', '名称', '拓展坞', 'dock', 'name'] }
     ]
   }
@@ -141,11 +145,11 @@ export const openInOptions = [['new', 'settings.options.openIn.new'], ['self', '
 export const localeOptions = [['zh-CN', 'settings.options.locale.zh'], ['en-US', 'settings.options.locale.en']]
 
 /* 开关行字段映射（state 里的布尔字段名） */
-export const toggleField = { sec: 'showSeconds', date: 'showDate', dock: 'dockEnabled', vignette: 'wallpaperVignette', glassShine: 'glassShine', autoColor: 'autoColor', searchSwap: 'searchSwap', searchSuggest: 'searchSuggest', dockName: 'dockName', motion: 'motionOff' }
+export const toggleField = { sec: 'showSeconds', date: 'showDate', dock: 'dockEnabled', vignette: 'wallpaperVignette', autoColor: 'autoColor', searchSwap: 'searchSwap', searchSuggest: 'searchSuggest', dockName: 'dockName', motion: 'motionOff' }
 /* 材质类设置项：在 Fluent / 无界下按需置灰。
    Fluent：全部固定为 Fluent 规范值（CSS [data-style="fluent"] 覆盖）；置灰不可调。
    无界：仅去卡片化相关项固定；搜索框保持玻璃背景，其透明度 / 圆角仍可调 */
-export const FIXED_ROWS = ['glass', 'glassShine', 'radius', 'searchOpacity', 'searchRadius', 'dockOpacity', 'iconGlow', 'tileHover']
+export const FIXED_ROWS = ['glass', 'radius', 'searchOpacity', 'searchRadius', 'dockOpacity', 'iconGlow', 'tileHover']
 
 /* 主题色内置预设：只保留橙 / 蓝 / 紫 / 绿四个色相，其余交给用户自定义添加
    单一主色，按钮/图标/文字由 store 自动派生 */

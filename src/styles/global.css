@@ -31,3 +31,38 @@ html[data-motion="off"] .folder-backdrop.closing{display:none;}
 html[data-motion="off"] .search-wrap{transform:translate(-50%,-50%)!important;}
 html[data-motion="off"] .modal:has(.m-close:hover){transform:none!important;}
 @media (max-width:640px){.tile{width:88px;}.tile .t-ico{width:40px;height:40px;}.seg button{padding:.38rem .6rem;font-size:.8rem;}.dock{gap:10px;padding:9px 12px;border-radius:18px;}.dock-item{width:40px;height:40px;font-size:18px;}}
+
+/* ============ 滑块：磨砂厚胶囊（轨道与滑块同高 18px） ============
+   轨道 = input 自身背景：已填充段主题色渐变，其余为玻璃本色；
+   --range-p 由 RangeSlider 组件按当前值写入。玻璃珠滑块用内高光 + 轻投影，
+   与磁贴/搜索框的磨砂材质一致；不使用 backdrop-filter，避免多层叠加掉帧 */
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;-moz-appearance:none;
+  width:110px;height:18px;margin:0;padding:0;border-radius:999px;cursor:pointer;
+  /* 实色两段：已填充段主题色、其余为不透明轨道底；渐变只作分界，无颜色过渡 */
+  --range-track:#e6ebef;
+  background:linear-gradient(to right,var(--accent) 0 var(--range-p,50%),var(--range-track) var(--range-p,50%) 100%);
+  box-shadow:inset 0 0 0 1px var(--glass-border),inset 0 1px 2px rgba(0,0,0,.08);
+}
+[data-theme="dark"] input[type="range"]{--range-track:#1b242c;}
+input[type="range"]::-webkit-slider-runnable-track{height:18px;background:transparent;border:none;border-radius:999px;}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:18px;height:18px;border-radius:50%;border:1px solid var(--glass-border);
+  background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.22),inset 0 1px 0 var(--glass-topline);
+  cursor:grab;
+}
+[data-theme="dark"] input[type="range"]::-webkit-slider-thumb{background:#0f171e;}
+input[type="range"]:active::-webkit-slider-thumb{cursor:grabbing;}
+input[type="range"]::-moz-range-track{height:18px;background:transparent;border:none;border-radius:999px;}
+input[type="range"]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;border:1px solid var(--glass-border);
+  background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.22),inset 0 1px 0 var(--glass-topline);
+  cursor:grab;
+}
+[data-theme="dark"] input[type="range"]::-moz-range-thumb{background:#0f171e;}
+input[type="range"]:disabled{opacity:.45;cursor:not-allowed;}
+input[type="range"]:disabled::-webkit-slider-thumb{cursor:not-allowed;}
+input[type="range"]:disabled::-moz-range-thumb{cursor:not-allowed;}

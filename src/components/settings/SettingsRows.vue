@@ -13,6 +13,7 @@ import {
 import PresetBox from './PresetBox.vue'
 import FontRow from './FontRow.vue'
 import NumberField from './NumberField.vue'
+import RangeSlider from '../RangeSlider.vue'
 import LangRow from './LangRow.vue'
 import AccentRow from './AccentRow.vue'
 import PosGrid from './PosGrid.vue'
@@ -170,8 +171,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'searchWidth'" class="set-row">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="240" max="720" step="1" :value="searchWidthVal"
-               @input="e => setSearchWidth(parseInt(e.target.value, 10))">
+        <RangeSlider :model-value="searchWidthVal" :min="240" :max="720" @update:model-value="setSearchWidth" />
         <NumberField :model-value="searchWidthVal" :min="240" :max="720" unit="px"
                      @update:model-value="setSearchWidth" />
       </div>
@@ -180,9 +180,9 @@ function toggle(field) {
     <div v-else-if="['searchOpacity','dockOpacity'].includes(r.id)" class="set-row" :class="{ fixed: rowFixed(r) }">
       <div><div class="r-t">{{ t(r.titleKey) }}<span v-if="r.warnKey" class="row-warn">{{ t(r.warnKey) }}</span></div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="0.3" max="0.95" step="0.01" :disabled="rowFixed(r)"
-               :value="state[r.id]" @input="e => { state[r.id] = parseFloat(e.target.value); save() }">
-        <NumberField :model-value="state[r.id]" :min="0.3" :max="0.95" :step="0.01" unit="%" percent
+        <RangeSlider :model-value="state[r.id]" :min="r.id === 'dockOpacity' ? 0 : 0.3" :max="0.95" :step="0.01" :disabled="rowFixed(r)"
+                     @update:model-value="v => { state[r.id] = v; save() }" />
+        <NumberField :model-value="state[r.id]" :min="r.id === 'dockOpacity' ? 0 : 0.3" :max="0.95" :step="0.01" unit="%" percent
                      :disabled="rowFixed(r)" @update:model-value="v => { state[r.id] = v; save() }" />
       </div>
     </div>
@@ -190,7 +190,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'dockHover'" class="set-row">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="0" max="11" step="1" :value="state.dockHoverLift" @input="e => { state.dockHoverLift = parseInt(e.target.value, 10); save() }">
+        <RangeSlider :model-value="state.dockHoverLift" :min="0" :max="11" @update:model-value="v => { state.dockHoverLift = v; save() }" />
         <NumberField :model-value="state.dockHoverLift" :min="0" :max="11" unit="px"
                      @update:model-value="v => { state.dockHoverLift = v; save() }" />
       </div>
@@ -199,7 +199,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'searchRadius'" class="set-row" :class="{ fixed: rowFixed(r) }">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="10" max="29" step="1" :disabled="rowFixed(r)" :value="searchRadiusVal" @input="e => setSearchRadius(e.target.value)">
+        <RangeSlider :model-value="searchRadiusVal" :min="10" :max="29" :disabled="rowFixed(r)" @update:model-value="setSearchRadius" />
         <NumberField :model-value="searchRadiusVal" :min="10" :max="29" unit="px" :disabled="rowFixed(r)"
                      @update:model-value="setSearchRadius" />
       </div>
@@ -233,7 +233,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'glass'" class="set-row" :class="{ fixed: rowFixed(r) }">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="0.15" max="0.85" step="0.01" :disabled="rowFixed(r)" :value="glassVal" @input="e => setGlass(e.target.value)">
+        <RangeSlider :model-value="glassVal" :min="0.15" :max="0.85" :step="0.01" :disabled="rowFixed(r)" @update:model-value="setGlass" />
         <NumberField :model-value="glassVal" :min="0.15" :max="0.85" :step="0.01" unit="%" percent
                      :disabled="rowFixed(r)" @update:model-value="setGlass" />
       </div>
@@ -242,7 +242,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'radius'" class="set-row" :class="{ fixed: rowFixed(r) }">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="8" max="30" step="1" :disabled="rowFixed(r)" :value="radiusVal" @input="e => setRadius(e.target.value)">
+        <RangeSlider :model-value="radiusVal" :min="8" :max="30" :disabled="rowFixed(r)" @update:model-value="setRadius" />
         <NumberField :model-value="radiusVal" :min="8" :max="30" unit="px" :disabled="rowFixed(r)"
                      @update:model-value="setRadius" />
       </div>
@@ -265,7 +265,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'iconSize'" class="set-row">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="28" max="64" step="2" :value="iconSizeVal" @input="e => setIconSize(e.target.value)">
+        <RangeSlider :model-value="iconSizeVal" :min="28" :max="64" :step="2" @update:model-value="setIconSize" />
         <NumberField :model-value="iconSizeVal" :min="28" :max="64" unit="px"
                      @update:model-value="setIconSize" />
         <button class="btn-mini" :class="{ on: state.iconSize == null }" @click="resetIconSize" :title="t('settings.rows.iconSize.autoTitle')">{{ t('common.auto') }}</button>
@@ -275,7 +275,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'iconGlow'" class="set-row" :class="{ fixed: rowFixed(r) }">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="0" max="100" step="1" :disabled="rowFixed(r)" :value="state.iconGlow" @input="e => setIconGlow(e.target.value)">
+        <RangeSlider :model-value="state.iconGlow" :min="0" :max="100" :disabled="rowFixed(r)" @update:model-value="setIconGlow" />
         <NumberField :model-value="state.iconGlow" :min="0" :max="100" unit="%" :disabled="rowFixed(r)"
                      @update:model-value="setIconGlow" />
       </div>
@@ -284,7 +284,7 @@ function toggle(field) {
     <div v-else-if="r.id === 'tileHover'" class="set-row" :class="{ fixed: rowFixed(r) }">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
-        <input type="range" min="0" max="12" step="1" :disabled="rowFixed(r)" :value="state.tileHoverLift" @input="e => setTileHover(e.target.value)">
+        <RangeSlider :model-value="state.tileHoverLift" :min="0" :max="12" :disabled="rowFixed(r)" @update:model-value="setTileHover" />
         <NumberField :model-value="state.tileHoverLift" :min="0" :max="12" unit="px" :disabled="rowFixed(r)"
                      @update:model-value="setTileHover" />
       </div>
@@ -332,7 +332,7 @@ function toggle(field) {
 .set-row.pos-row{flex-direction:column;align-items:flex-start;gap:.6rem;}
 .pos-head{display:flex;flex-direction:column;gap:2px;width:100%;}
 .opacity-row{display:flex;align-items:center;gap:.5rem;}
-.opacity-row input[type="range"]{width:110px;accent-color:var(--accent);}
+.opacity-row input[type="range"]{width:110px;}
 .btn-mini.on{background:var(--accent);color:var(--accent-on);font-weight:600;}
 /* Fluent 风格提示：独立整行，不挤压 seg 控件宽度 */
 /* 页面布局调整提示：红色弱提示，提醒元素可能存在遮挡 */
@@ -346,7 +346,9 @@ function toggle(field) {
 /* 常用设置星标：每行左侧，实心表示已收藏 */
 .set-row-wrap{display:flex;align-items:flex-start;gap:7px;}
 .set-row-wrap > :not(.pin-btn){flex:1;min-width:0;}
-.pin-btn{flex:none;width:22px;height:22px;margin-top:5px;display:grid;place-items:center;border-radius:7px;color:var(--text-faint);transition:color .2s,background .2s;}
+/* 星标与设置行标题垂直居中：行有 .6rem 上内边距，星标 22px 比标题文字行高略高，
+   上移 2px 让两者中心对齐（原来固定 5px 偏低） */
+.pin-btn{flex:none;width:22px;height:22px;margin-top:calc(.6rem - 2px);display:grid;place-items:center;border-radius:7px;color:var(--text-faint);transition:color .2s,background .2s;}
 .pin-btn:hover{color:var(--accent-text);background:var(--glass-soft);}
 .pin-btn.on{color:var(--accent);}
 .pin-btn.on svg{fill:currentColor;}

@@ -30,6 +30,11 @@ const pinnedRows = computed(() => (state.pinnedSettings || [])
   .filter(id => !UNPINNABLE_ROWS.has(id))
   .map(id => ROWS_BY_ID[id])
   .filter(Boolean))
+/* 位置行在常用设置里并排成列（与下方「页面布局」分组一致）：
+   收藏两项及以上就横排（两列 / 三列），只收藏一项时仍按普通行渲染 */
+const pinnedPosRows = computed(() => pinnedRows.value.filter(isPosRow))
+const pinnedOtherRows = computed(() => pinnedRows.value.filter(r => !isPosRow(r)))
+const mergePinnedPos = computed(() => pinnedPosRows.value.length >= 2)
 /* 清空收藏：按钮自身二次确认（3 秒内再点生效），不弹确认框 */
 const pinClearArmed = ref(false)
 let pinClearTimer = null
@@ -168,7 +173,11 @@ const { modalRef, modalOrigin, closing, closeModal } = useGearModal('settings')
             {{ pinClearArmed ? t('settings.clearConfirm') : t('settings.clear') }}
           </button>
         </div>
-        <SettingsRows :rows="pinnedRows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
+        <template v-if="mergePinnedPos">
+          <PosGroup :rows="pinnedPosRows" />
+          <SettingsRows v-if="pinnedOtherRows.length" :rows="pinnedOtherRows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
+        </template>
+        <SettingsRows v-else :rows="pinnedRows" @layout-edit="openLayoutEditor" @layout-reset="askResetLayout" @open-preset-panel="openPresetPanel" @preset-anchor="scrollToGroup('settings.groups.appearance')" />
       </div>
       <!-- 分组渲染，按搜索过滤；行渲染在 SettingsRows -->
       <TransitionGroup name="pg" tag="div">

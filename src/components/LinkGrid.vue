@@ -369,7 +369,7 @@ function onAreaDrop(e) {
          @drop.stop="onFolderDrop($event, f.id)">
       <div class="f-grid">
         <template v-if="folderMinis(f.id).length">
-          <div v-for="m in folderMinis(f.id)" :key="m.id" class="mini" :style="miniStyle(m)">
+          <div v-for="m in folderMinis(f.id)" :key="m.id" class="mini" :data-ic="m.iconMode" :style="miniStyle(m)">
             <LetterIco v-if="!miniStyle(m).backgroundImage" :letter="letterOf(m.title)" />
           </div>
         </template>

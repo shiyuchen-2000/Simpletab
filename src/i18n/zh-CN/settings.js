@@ -28,10 +28,11 @@ export default {
   'settings.groups.general': '通用',
   'settings.groups.appearance': '外观预设',
   'settings.groups.layout': '页面布局',
-  'settings.groups.theme': '主题',
-  'settings.groups.material': '材质与质感',
+  'settings.groups.theme': '主题与材质',
+  'settings.groups.icons': '图标',
   'settings.groups.clock': '时钟',
-  'settings.groups.tiles': '磁贴设置',
+  'settings.groups.tiles': '磁贴',
+  'settings.groups.motion': '动效',
   'settings.groups.search': '搜索框',
   'settings.groups.dock': '捷径拓展坞',
 
@@ -71,8 +72,6 @@ export default {
   /* 材质与质感 */
   'settings.rows.glass.title': '毛玻璃强度',
   'settings.rows.glass.desc': '面板与卡片的透明程度',
-  'settings.rows.glassShine.title': '玻璃高光',
-  'settings.rows.glassShine.desc': '在面板顶部添加高光反光边',
   'settings.rows.radius.title': '图标圆角',
   'settings.rows.radius.desc': '图标与磁贴的圆角大小',
   'settings.rows.motion.title': '关闭动效',

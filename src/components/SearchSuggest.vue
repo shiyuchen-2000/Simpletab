@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
             @mousedown.prevent
             @mouseenter="$emit('select', i)"
             @click="$emit('pick', item)">
-      <span class="sg-ico">
+      <span class="sg-ico" :data-ic="item.link.iconMode">
         <img v-if="item.link.iconMode !== 'text' && faviconSrc(item.link.url)" :src="faviconSrc(item.link.url)"
              :class="{ 'dark-icon': isDarkIcon(item.link.url) }"
              alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" @error="onImgError">

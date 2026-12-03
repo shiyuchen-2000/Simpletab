@@ -4,6 +4,19 @@
 [data-theme="light"] .tile .t-ico[data-ic="auto"], [data-theme="light"] .dock-item[data-ic="auto"]{background:#fff;color:#1a2b30;box-shadow:0 6px 16px rgba(13,43,46,.12);}
 [data-theme="dark"] .tile .t-ico[data-ic="auto"], [data-theme="dark"] .dock-item[data-ic="auto"]{background:#0b0f14;color:#eef4ff;box-shadow:0 6px 16px rgba(0,0,0,.35);}
 
+/* 文字图标扁平化：不透明主题色实底 + 对比色字母，去掉品牌渐变与光晕。
+   覆盖磁贴 / 拓展坞 / 文件夹缩略 mini / 文件夹缩略卡 / 搜索联想；
+   仅作用于 [data-ic="text"]，自动适配与 favicon 图标不受影响 */
+.tile .t-ico[data-ic="text"],
+.dock-item[data-ic="text"],
+.folder-tile .f-grid .mini[data-ic="text"],
+.fp-mini-cell[data-ic="text"],
+.sg-ico[data-ic="text"]{
+  background:var(--accent);
+  color:var(--accent-on);
+  box-shadow:none;
+}
+
 /* 拖拽换位动画（TransitionGroup move）：磁贴位置变化平滑过渡（含增删时其余图标补位） */
 .tile-move{transition:transform .4s var(--ease) !important;}
 

@@ -1,6 +1,7 @@
 <script setup>
-/* 页面布局的三个位置设置并排成列：每列标题在上、九宫格在下。
-   仅当三个位置行同时出现时由 SettingsModal 使用；搜索过滤时可回退到单行渲染 */
+/* 位置设置并排成列：每列标题在上、九宫格在下。
+   由 SettingsModal 在「页面布局」分组（三行）与「常用设置」收藏区（两项及以上）共用；
+   搜索过滤或收藏不足两项时回退到单行渲染 */
 import { computed } from 'vue'
 import { state, save } from '../../store'
 import { t } from '../../i18n'

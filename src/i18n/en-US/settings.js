@@ -28,10 +28,11 @@ export default {
   'settings.groups.general': 'General',
   'settings.groups.appearance': 'Presets',
   'settings.groups.layout': 'Layout',
-  'settings.groups.theme': 'Theme',
-  'settings.groups.material': 'Materials',
+  'settings.groups.theme': 'Theme & Materials',
+  'settings.groups.icons': 'Icons',
   'settings.groups.clock': 'Clock',
   'settings.groups.tiles': 'Tiles',
+  'settings.groups.motion': 'Motion',
   'settings.groups.search': 'Search',
   'settings.groups.dock': 'Dock',
 
@@ -71,8 +72,6 @@ export default {
   /* Materials */
   'settings.rows.glass.title': 'Glass strength',
   'settings.rows.glass.desc': 'How transparent panels and cards are',
-  'settings.rows.glassShine.title': 'Glass highlight',
-  'settings.rows.glassShine.desc': 'Adds a glossy highlight along the top edge of panels',
   'settings.rows.radius.title': 'Icon radius',
   'settings.rows.radius.desc': 'Corner radius of icons and tiles',
   'settings.rows.motion.title': 'Disable motion & effects',

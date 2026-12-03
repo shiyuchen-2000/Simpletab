@@ -287,12 +287,12 @@ body.tile-text-none .link-area .tile:not(.add),body.tile-text-none .fp-grid .til
 .mg-enter-from,.mg-leave-to{opacity:0;transform:scale(.4);}
 
 /* 玻璃高光：面板顶部 1px 反光边（box-shadow 内描边，不新增合成层） */
-body.glass-shine .tile:not(.add){box-shadow:inset 0 1px 0 var(--glass-topline);}
-body.glass-shine .folder-tile.drag-in{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.35), inset 0 1px 0 var(--glass-topline);}
-body.glass-shine .dock{box-shadow:0 14px 40px rgba(0,0,0,.3), inset 0 1px 0 var(--glass-topline);}
-body.glass-shine .search-bar{box-shadow:0 12px 38px rgba(0,30,34,.26), inset 0 1px 0 var(--glass-topline);}
-body.glass-shine .search-bar:focus-within{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28),0 16px 48px rgba(0,30,34,.32), inset 0 1px 0 var(--glass-topline);}
-body.glass-shine .modal{box-shadow:0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 var(--glass-topline);}
+html[data-style="glass"] .tile:not(.add){box-shadow:inset 0 1px 0 var(--glass-topline);}
+html[data-style="glass"] .folder-tile.drag-in{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.35), inset 0 1px 0 var(--glass-topline);}
+html[data-style="glass"] .dock{box-shadow:0 14px 40px rgba(0,0,0,.3), inset 0 1px 0 var(--glass-topline);}
+html[data-style="glass"] .search-bar{box-shadow:0 12px 38px rgba(0,30,34,.26), inset 0 1px 0 var(--glass-topline);}
+html[data-style="glass"] .search-bar:focus-within{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28),0 16px 48px rgba(0,30,34,.32), inset 0 1px 0 var(--glass-topline);}
+html[data-style="glass"] .modal{box-shadow:0 24px 70px rgba(0,0,0,.4), inset 0 1px 0 var(--glass-topline);}
 
 /* 亮色：磁贴背景稍微压暗——叠加一层极淡深色，保持磨砂质感；
    hover 用同样的叠加配 --glass-strong，避免悬停时跳变 */

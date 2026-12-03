@@ -26,7 +26,7 @@ export function resetSettings() {
     dockEnabled: DEFAULT_SETTINGS.dockEnabled, dockCount: DEFAULT_SETTINGS.dockCount,
     accentColor: DEFAULT_SETTINGS.accentColor,
     glassStrength: DEFAULT_SETTINGS.glassStrength, cardRadius: DEFAULT_SETTINGS.cardRadius, tileDensity: DEFAULT_SETTINGS.tileDensity, linkOpenIn: DEFAULT_SETTINGS.linkOpenIn, searchRadius: DEFAULT_SETTINGS.searchRadius, searchWidth: DEFAULT_SETTINGS.searchWidth,
-    iconShape: DEFAULT_SETTINGS.iconShape, iconSize: DEFAULT_SETTINGS.iconSize, iconGlow: DEFAULT_SETTINGS.iconGlow, tileHoverLift: DEFAULT_SETTINGS.tileHoverLift, tileText: DEFAULT_SETTINGS.tileText, glassShine: DEFAULT_SETTINGS.glassShine, tileEnter: DEFAULT_SETTINGS.tileEnter, folderAnim: DEFAULT_SETTINGS.folderAnim,
+    iconShape: DEFAULT_SETTINGS.iconShape, iconSize: DEFAULT_SETTINGS.iconSize, iconGlow: DEFAULT_SETTINGS.iconGlow, tileHoverLift: DEFAULT_SETTINGS.tileHoverLift, tileText: DEFAULT_SETTINGS.tileText, tileEnter: DEFAULT_SETTINGS.tileEnter, folderAnim: DEFAULT_SETTINGS.folderAnim,
     wallpaperVignette: DEFAULT_SETTINGS.wallpaperVignette,
     searchOpacity: DEFAULT_SETTINGS.searchOpacity, searchAnim: DEFAULT_SETTINGS.searchAnim, searchSwap: DEFAULT_SETTINGS.searchSwap, searchSuggest: DEFAULT_SETTINGS.searchSuggest, dockOpacity: DEFAULT_SETTINGS.dockOpacity, dockHoverLift: DEFAULT_SETTINGS.dockHoverLift, dockName: DEFAULT_SETTINGS.dockName,
     motionOff: DEFAULT_SETTINGS.motionOff,

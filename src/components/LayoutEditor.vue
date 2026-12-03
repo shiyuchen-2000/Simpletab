@@ -2,6 +2,7 @@
 import { ref, onBeforeUnmount, watch, nextTick } from 'vue'
 import { ui, state, save, resolveLayout, applyLayoutVars } from '../store'
 import NumberField from './settings/NumberField.vue'
+import RangeSlider from './RangeSlider.vue'
 import { t } from '../i18n'
 
 /* 页面布局全屏编辑器：虚线框占位拖拽（无遮罩），实时驱动真实元素位置预览；
@@ -211,7 +212,7 @@ onBeforeUnmount(() => {
         <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.3"/><circle cx="8" cy="2" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="2" cy="14" r="1.3"/><circle cx="8" cy="14" r="1.3"/></svg>
       </span>
       <em class="le-hint">{{ t('ui.layout.hint') }}</em>
-      <label>{{ t('ui.layout.clockSize') }}<input type="range" min="80" max="150" :value="edit && edit.clock.size" @input="setSize('clock', 'size', $event.target.value)"><NumberField :model-value="edit ? edit.clock.size : 100" :min="80" :max="150" unit="%" @update:model-value="v => setSize('clock', 'size', v)" /></label>
+      <label>{{ t('ui.layout.clockSize') }}<RangeSlider :model-value="edit ? edit.clock.size : 100" :min="80" :max="150" @update:model-value="v => setSize('clock', 'size', v)" /><NumberField :model-value="edit ? edit.clock.size : 100" :min="80" :max="150" unit="%" @update:model-value="v => setSize('clock', 'size', v)" /></label>
       <button class="btn-mini" @click="resetLayout">{{ t('ui.layout.reset') }}</button>
       <button class="btn btn-ghost" @click="cancelLayout">{{ t('ui.layout.cancel') }}</button>
       <button class="btn btn-primary" @click="saveLayout">{{ t('ui.layout.save') }}</button>
@@ -237,6 +238,6 @@ onBeforeUnmount(() => {
 .le-grip{flex:none;display:grid;place-items:center;color:var(--text-faint);cursor:grab;padding:6px;border-radius:8px;transition:background .2s,color .2s;}
 .le-grip:hover{background:rgba(var(--accent-rgb),.12);color:var(--accent-text);}
 .le-bar label{display:flex;align-items:center;gap:8px;}
-.le-bar input[type="range"]{accent-color:var(--accent);}
+.le-bar input[type="range"]{width:110px;}
 .le-bar b{color:var(--accent-text);font-variant-numeric:tabular-nums;min-width:44px;text-align:right;}
 </style>

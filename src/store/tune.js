@@ -60,8 +60,22 @@ watchEffect(() => {
   el.style.setProperty('--tile-glow', (state.iconGlow / 100 * 0.6).toFixed(2))
 })
 
-/* 搜索框 / 拓展坞透明度（注入到 html：--search-bg 等 token 定义在 [data-theme] 上） */
+/* 搜索框 / 拓展坞透明度（注入 html：--search-bg / --dock-bg 定义在 [data-theme]（html）上，
+   变量中的 var() 在定义元素上解析，必须写到同一层才生效）。
+   --search-surface / --dock-surface 是「玻璃表面强度」：以默认值（0.82 / 0.72）为 1，
+   低于默认值时 liquid.css 让整块玻璃（折射 / 模糊 / 描边 / 投影）同步淡出。
+   取平方使低透明度段淡出更明显（默认值处仍为 1，观感不变）；高于默认值保持 1，
+   仅填充透明度继续增加。 */
+const surfaceStrength = (value, base) => {
+  const t = Math.min(1, Math.max(0, (Number.isFinite(value) ? value : base) / base))
+  return (t * t).toFixed(3)
+}
 watchEffect(() => {
-  document.documentElement.style.setProperty('--search-alpha', String(state.searchOpacity))
-  document.documentElement.style.setProperty('--dock-alpha', String(state.dockOpacity))
+  const el = document.documentElement
+  const searchAlpha = Number(state.searchOpacity)
+  const dockAlpha = Number(state.dockOpacity)
+  el.style.setProperty('--search-alpha', String(Number.isFinite(searchAlpha) ? searchAlpha : 0.82))
+  el.style.setProperty('--dock-alpha', String(Number.isFinite(dockAlpha) ? dockAlpha : 0.72))
+  el.style.setProperty('--search-surface', surfaceStrength(searchAlpha, 0.82))
+  el.style.setProperty('--dock-surface', surfaceStrength(dockAlpha, 0.72))
 })

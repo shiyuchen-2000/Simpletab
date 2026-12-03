@@ -365,7 +365,7 @@ function openLink(l) { openLinkUrl(l.url) }
       <div v-for="m in miniStack" :key="m.folder.id" class="fp-mini-card" :style="miniCardStyle(m.depth)">
         <template v-if="m.depth === 0">
           <template v-if="m.links.length">
-            <div v-for="l in m.links" :key="l.id" class="fp-mini-cell">
+            <div v-for="l in m.links" :key="l.id" class="fp-mini-cell" :data-ic="l.iconMode">
               <!-- 与主界面一致：文字图标只显示字母；原始图标才加载 favicon -->
               <LetterIco :letter="letterOf(l.title)" />
               <img v-if="l.iconMode !== 'text' && faviconSrc(l.url)" :src="faviconSrc(l.url)" :class="{ 'dark-icon': isDarkIcon(l.url) }" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"

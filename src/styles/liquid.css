@@ -27,16 +27,33 @@ html[data-style="glass"][data-theme="dark"] .dropdown {
   --liquid-bri: 0.8;
 }
 
-/* 拓展坞：毛玻璃直接作用于元素 */
+/* 拓展坞表面强度：低于默认透明度 0.72 时，模糊 / 饱和度 / 亮度随 --dock-surface 一起淡出，
+   0% 时不再有滤镜残留（填充、描边、投影也同步淡出）。默认值时数值与上面完全一致 */
 html[data-style="glass"] .dock {
+  --liquid-filter: blur(calc(2px * var(--dock-surface, 1)))
+                   saturate(calc(1 + .8 * var(--dock-surface, 1)))
+                   brightness(calc(1 + .06 * var(--dock-surface, 1)));
+  border-color: color-mix(in srgb, var(--glass-border) calc(var(--dock-surface, 1) * 100%), transparent);
   backdrop-filter: var(--liquid-filter) var(--glass-lens,);
   -webkit-backdrop-filter: var(--liquid-filter) var(--glass-lens,);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, calc(.3 * var(--dock-surface, 1))),
+    inset 0 1px 0 color-mix(in srgb, var(--glass-topline) calc(var(--dock-surface, 1) * 100%), transparent);
+}
+html[data-style="glass"][data-theme="dark"] .dock {
+  --liquid-filter: blur(calc(2px * var(--dock-surface, 1)))
+                   saturate(calc(1 + .6 * var(--dock-surface, 1)))
+                   brightness(calc(1 - .2 * var(--dock-surface, 1)));
 }
 
-/* 搜索框：毛玻璃在静态伪元素上，--glass-lens 由宿主继承 */
+/* 搜索框：毛玻璃在静态伪元素上，--glass-lens 由宿主继承。
+   opacity 跟随表面强度：透明度越低，折射 / 边缘玻璃与宿主一起淡出，
+   滑块到底时不再残留一圈固定的玻璃边 */
 html[data-style="glass"] .search-bar::before {
   backdrop-filter: var(--liquid-filter) var(--glass-lens,);
   -webkit-backdrop-filter: var(--liquid-filter) var(--glass-lens,);
+  opacity: var(--search-surface, 1);
+  transition: opacity .3s var(--ease), backdrop-filter .4s var(--ease), -webkit-backdrop-filter .4s var(--ease);
 }
 
 /* 搜索框透明玻璃：去掉 blur（磨砂感来源），保留高透明，
@@ -46,27 +63,33 @@ html[data-style="glass"] .search-bar {
   --search-rest-transform: translateZ(0);
   --liquid-filter: saturate(1.05) brightness(.96);
   --search-tint: rgba(var(--accent-rgb), .035);
-  --search-glass: rgba(255,246,238, calc(var(--search-alpha) * .22));
+  /* 以默认值 0.82 为锚点的二次曲线：.82 时仍是 .22*.82=.18，默认观感不变；
+     超过默认值后再叠一段线性项，让 82→95 也有肉眼可见的变实（滑块上限附近更灵敏） */
+  --search-glass: rgba(255,246,238, calc(var(--search-alpha) * var(--search-alpha) * .2683 + max(0, var(--search-alpha) - .82) * 1.5));
   background:
-    linear-gradient(180deg, rgba(255,248,240,.14), rgba(255,248,240,0) 55%),
+    linear-gradient(180deg, rgba(255,248,240, calc(.14 * var(--search-surface, 1))), rgba(255,248,240,0) 55%),
     linear-gradient(var(--search-tint), var(--search-tint)),
     var(--search-glass);
-  /* 高透明玻璃下白色描边在浅壁纸上会消失，亮色改用深青描边 */
-  border-color: rgba(13,43,46,.26);
+  /* 高透明玻璃下白色描边在浅壁纸上会消失，亮色改用深青描边；描边、投影与顶部反光随表面强度淡出。
+     links.css 的玻璃高光规则与本条同权重，这里覆盖后需补齐 inset 反光边 */
+  border-color: color-mix(in srgb, rgba(13,43,46,.26) calc(var(--search-surface, 1) * 100%), transparent);
+  box-shadow:
+    0 12px 38px rgba(0,30,34, calc(.26 * var(--search-surface, 1))),
+    inset 0 1px 0 color-mix(in srgb, var(--glass-topline) calc(var(--search-surface, 1) * 100%), transparent);
 }
 /* hover/focus 必须显式重写 background：search.css 的同名规则特异性高于
    亮色基础规则（暗色基础规则多了 [data-theme] 才幸免），否则会退回 0.8~0.9 实底 */
 html[data-style="glass"] .search-bar:hover:not(.no-expand) {
-  --search-glass: rgba(255,246,238, calc(var(--search-alpha) * .22 + .03));
+  --search-glass: rgba(255,246,238, calc(var(--search-alpha) * var(--search-alpha) * .2683 + max(0, var(--search-alpha) - .82) * 1.5 + .03));
   background:
-    linear-gradient(180deg, rgba(255,248,240,.14), rgba(255,248,240,0) 55%),
+    linear-gradient(180deg, rgba(255,248,240, calc(.14 * var(--search-surface, 1))), rgba(255,248,240,0) 55%),
     linear-gradient(var(--search-tint), var(--search-tint)),
     var(--search-glass);
 }
 html[data-style="glass"] .search-bar:focus-within:not(.no-expand) {
-  --search-glass: rgba(255,246,238, calc(var(--search-alpha) * .22 + .05));
+  --search-glass: rgba(255,246,238, calc(var(--search-alpha) * var(--search-alpha) * .2683 + max(0, var(--search-alpha) - .82) * 1.5 + .05));
   background:
-    linear-gradient(180deg, rgba(255,248,240,.14), rgba(255,248,240,0) 55%),
+    linear-gradient(180deg, rgba(255,248,240, calc(.14 * var(--search-surface, 1))), rgba(255,248,240,0) 55%),
     linear-gradient(var(--search-tint), var(--search-tint)),
     var(--search-glass);
   /* 聚焦时边框本身也过渡到强调色，失焦后平滑回到普通描边，
@@ -76,24 +99,25 @@ html[data-style="glass"] .search-bar:focus-within:not(.no-expand) {
 html[data-style="glass"][data-theme="dark"] .search-bar {
   --liquid-filter: saturate(1.05) brightness(.9);
   --search-tint: rgba(var(--accent-rgb), .05);
-  --search-glass: rgba(6,16,22, calc(var(--search-alpha) * .28));
+  /* 同亮色：以 0.82 为锚点的二次曲线，.82 时仍是 .28*.82=.23 */
+  --search-glass: rgba(6,16,22, calc(var(--search-alpha) * var(--search-alpha) * .3415 + max(0, var(--search-alpha) - .82) * 1.5));
   background:
-    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, rgba(255,255,255, calc(.06 * var(--search-surface, 1))), rgba(255,255,255,0) 55%),
     linear-gradient(var(--search-tint), var(--search-tint)),
     var(--search-glass);
   border-color: transparent;
 }
 html[data-style="glass"][data-theme="dark"] .search-bar:hover:not(.no-expand) {
-  --search-glass: rgba(6,16,22, calc(var(--search-alpha) * .28 + .03));
+  --search-glass: rgba(6,16,22, calc(var(--search-alpha) * var(--search-alpha) * .3415 + max(0, var(--search-alpha) - .82) * 1.5 + .03));
   background:
-    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, rgba(255,255,255, calc(.06 * var(--search-surface, 1))), rgba(255,255,255,0) 55%),
     linear-gradient(var(--search-tint), var(--search-tint)),
     var(--search-glass);
 }
 html[data-style="glass"][data-theme="dark"] .search-bar:focus-within:not(.no-expand) {
-  --search-glass: rgba(6,16,22, calc(var(--search-alpha) * .28 + .05));
+  --search-glass: rgba(6,16,22, calc(var(--search-alpha) * var(--search-alpha) * .3415 + max(0, var(--search-alpha) - .82) * 1.5 + .05));
   background:
-    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, rgba(255,255,255, calc(.06 * var(--search-surface, 1))), rgba(255,255,255,0) 55%),
     linear-gradient(var(--search-tint), var(--search-tint)),
     var(--search-glass);
   border-color: rgba(var(--accent-rgb), .6);

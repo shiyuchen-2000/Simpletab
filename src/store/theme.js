@@ -101,6 +101,5 @@ watchEffect(() => {
   document.body.classList.toggle('tile-text-hover', state.tileText === 'hover')
   document.body.classList.toggle('tile-text-none', state.tileText === 'none')
   document.body.classList.toggle('no-tile-hover', state.tileHoverLift <= 0)
-  /* glass-shine 高光仅毛玻璃风格生效；Fluent 下高光/玻璃投影由 [data-style] 覆盖统一处理 */
-  document.body.classList.toggle('glass-shine', !!state.glassShine && state.style !== 'fluent' && state.style !== 'borderless')
+  /* 玻璃高光已合并进毛玻璃材质，由 styles/links.css 的 html[data-style="glass"] 规则直接生效 */
 })

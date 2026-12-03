@@ -19,6 +19,9 @@
   --bg-default:url('/wallpaper/light.jpg');
   --bg-fallback:#f6f8fc;
   --z-dropdown:50; --z-context:92; --z-form:93; --z-modal:90; --z-confirm:95; --z-toast:100;
+  /* 用户可调透明度（由 JS 注入 html；必须在 :root，--search-bg/--dock-bg 在 html 上引用它们） */
+  --search-alpha:0.82;
+  --dock-alpha:0.72;
 }
 [data-theme="light"]{
   /* 亮色壁纸：粉橙丝绸光带（public/wallpaper/light.jpg） */
@@ -89,9 +92,6 @@ body{
   overflow:hidden;
   -webkit-font-smoothing:antialiased;
   transition:color .3s;
-  /* 用户可调透明度（由 JS 注入） */
-  --search-alpha:0.82;
-  --dock-alpha:0.72;
 }
 p,h1,h2,h3,h4{overflow-wrap:break-word;}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
