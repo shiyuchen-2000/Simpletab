@@ -59,8 +59,6 @@ html[data-style="glass"] .search-bar::before {
 /* 搜索框透明玻璃：去掉 blur（磨砂感来源），保留高透明，
    用材质 brightness 轻微压暗、saturate 微提鲜，再叠一层极淡主题色着色。 */
 html[data-style="glass"] .search-bar {
-  /* 首屏收起时用的"静止态 transform"，按搜索框动画模式取值（见下方） */
-  --search-rest-transform: translateZ(0);
   --liquid-filter: saturate(1.05) brightness(.96);
   --search-tint: rgba(var(--accent-rgb), .035);
   /* 以默认值 0.82 为锚点的二次曲线：.82 时仍是 .22*.82=.18，默认观感不变；
@@ -138,16 +136,10 @@ html[data-style="glass"][data-theme="dark"] .search-bar:hover {
    不支持折射的浏览器（data-lens-unsupported）不参与等待，直接显示。 */
 html[data-style="glass"]:not([data-lens-unsupported]):not([data-motion="off"]) .search-bar:not([data-lens-ready]){
   /* 用 transform: scaleX(0) 收起（不用独立 scale 属性：部分 Edge 版本不支持，
-     会导致规则失效、搜索框直接闪现）。与各动画模式的静止态 transform 组合，
-     收起时仍保留沉入/浮升的基础姿态。 */
-  transform: var(--search-rest-transform, translateZ(0)) scaleX(0);
+     会导致规则失效、搜索框直接闪现）。沉入/浮升的基础姿态已移到 .search-wrap 上，
+     这里只负责搜索框本体的横向收起。 */
+  transform: scaleX(0);
   pointer-events:none;
-}
-html[data-style="glass"][data-search-anim="sink"] .search-bar {
-  --search-rest-transform: perspective(900px) rotateX(2deg);
-}
-html[data-style="glass"][data-search-anim="lift"] .search-bar {
-  --search-rest-transform: perspective(900px);
 }
 
 /* ---------- 文件夹面板复用链接页玻璃 ----------

@@ -30,21 +30,12 @@
    原先关闭 backdrop-filter 是为了规避宽度过渡采样抖动，但 lens 已用旧镜头拉伸覆盖新尺寸，
    保留液态玻璃材质后展开依然顺滑；此处只依赖 .search-bar 的基础过渡。 */
 
-/* 窄屏：搜索框回退 vw 宽度，防止固定像素溢出 */
+/* 窄屏：搜索框回退 vw 宽度，防止固定像素溢出。
+   左右锚定由 search.css 的 --search-anchor-w 使用同一宽度公式，
+   展开/关闭不再需要额外补偿平移量 */
 @media (max-width:700px){
   .search-bar{width:min(var(--search-w,400px),78vw);}
   .search-bar:hover:not(.no-expand),.search-bar:focus-within:not(.no-expand),.search-bar.has-text:not(.no-expand){width:min(calc(var(--search-w,400px) + 220px),92vw);}
-  /* 窄屏展开增量不再是 220px：平移量按实际增量计算，避免写死 110px 导致搜索框横跳 */
-  .search-wrap:has(.search-bar[data-expand="r"]:hover:not(.no-expand)),
-  .search-wrap:has(.search-bar[data-expand="r"]:focus-within:not(.no-expand)),
-  .search-wrap:has(.search-bar[data-expand="r"].has-text:not(.no-expand)){
-    transform:translate(-50%,-50%) translateX(calc((min(calc(var(--search-w,400px) + 220px), 92vw) - min(var(--search-w,400px), 78vw)) / 2));
-  }
-  .search-wrap:has(.search-bar[data-expand="l"]:hover:not(.no-expand)),
-  .search-wrap:has(.search-bar[data-expand="l"]:focus-within:not(.no-expand)),
-  .search-wrap:has(.search-bar[data-expand="l"].has-text:not(.no-expand)){
-    transform:translate(-50%,-50%) translateX(calc((min(var(--search-w,400px), 78vw) - min(calc(var(--search-w,400px) + 220px), 92vw)) / 2));
-  }
 }
 
 /* 页面布局编辑：关闭位置/宽度过渡，真实元素与虚线框同步跟手

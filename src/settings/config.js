@@ -72,11 +72,11 @@ export const GROUPS = [
     labelKey: 'settings.groups.motion',
     rows: [
       { id: 'motion', titleKey: 'settings.rows.motion.title', descKey: 'settings.rows.motion.desc', warnKey: 'settings.rows.motion.warn', keywords: ['关闭动效', '动效', '动画', '性能', '低配', '省电', 'motion', 'performance', 'reduce', 'low-end'] },
-      { id: 'tileHover', titleKey: 'settings.rows.tileHover.title', descKey: 'settings.rows.tileHover.desc', keywords: ['悬浮动效', '悬浮', '上浮', 'hover', 'lift', 'motion'] },
+      { id: 'tileHover', titleKey: 'settings.rows.tileHover.title', descKey: 'settings.rows.tileHover.desc', keywords: ['磁贴悬浮幅度', '悬浮动效', '悬浮', '上浮', '磁贴', 'hover', 'lift', 'motion'] },
       { id: 'tileEnter', titleKey: 'settings.rows.tileEnter.title', descKey: 'settings.rows.tileEnter.desc', keywords: ['磁贴入场', '入场', '动画', '落位', '淡入', 'enter', 'animation'] },
       { id: 'folderAnim', titleKey: 'settings.rows.folderAnim.title', descKey: 'settings.rows.folderAnim.desc', keywords: ['文件夹', '展开', '动画', '翻转', '缩放', 'folder', 'animation'] },
       { id: 'searchAnim', titleKey: 'settings.rows.searchAnim.title', descKey: 'settings.rows.searchAnim.desc', keywords: ['搜索框动画', '动画', '3D', '沉入', '浮升', '动效', 'search', 'animation'] },
-      { id: 'dockHover', titleKey: 'settings.rows.dockHover.title', descKey: 'settings.rows.dockHover.desc', keywords: ['悬浮幅度', '悬浮', '浮起', '拓展坞', 'dock', 'hover', 'lift'] }
+      { id: 'dockHover', titleKey: 'settings.rows.dockHover.title', descKey: 'settings.rows.dockHover.desc', keywords: ['拓展坞图标悬浮幅度', '悬浮幅度', '悬浮', '浮起', '拓展坞图标', '拓展坞', 'dock', 'hover', 'lift'] }
     ]
   },
   {

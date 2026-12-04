@@ -58,5 +58,8 @@ body.links-open #gearZone{display:block;animation:zoomIn .45s var(--ease) both;}
 @keyframes pop{from{opacity:0;transform:scale(.92) translateY(-6px);}to{opacity:1;transform:none;}}
 .dropdown .d-item{display:flex;align-items:center;gap:.7rem;width:100%;padding:.6rem .7rem;border-radius:10px;font-size:.9rem;color:var(--text);transition:background .2s,color .2s;}
 .dropdown .d-item:hover{background:rgba(var(--accent-rgb),.16);color:var(--accent-text);}
+/* 亮色：下拉为半透明玻璃底，暖色壁纸会透上来，hover 再叠暖色 tint 后与同色系文字糊在一起；
+   压深强调文字色，保证在浅色/暖色背景上依然清晰可读（图标继承 currentColor，一并改善） */
+[data-theme="light"] .dropdown .d-item:hover{color:color-mix(in srgb, var(--accent-text) 60%, #000);}
 .dropdown .d-item svg{flex:none;}
 .dropdown .d-sep{height:1px;background:var(--glass-border);margin:.3rem .4rem;}

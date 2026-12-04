@@ -186,7 +186,7 @@ function toggle(field) {
                      :disabled="rowFixed(r)" @update:model-value="v => { state[r.id] = v; save() }" />
       </div>
     </div>
-    <!-- 拓展坞悬浮幅度 -->
+    <!-- 拓展坞图标悬浮幅度 -->
     <div v-else-if="r.id === 'dockHover'" class="set-row">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
@@ -280,7 +280,7 @@ function toggle(field) {
                      @update:model-value="setIconGlow" />
       </div>
     </div>
-    <!-- 悬浮动效 -->
+    <!-- 磁贴悬浮幅度 -->
     <div v-else-if="r.id === 'tileHover'" class="set-row" :class="{ fixed: rowFixed(r) }">
       <div><div class="r-t">{{ t(r.titleKey) }}</div><div class="r-d">{{ t(r.descKey) }}</div></div>
       <div class="opacity-row">
